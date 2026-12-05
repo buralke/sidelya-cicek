@@ -16,6 +16,88 @@ const navigationLinks = document.querySelectorAll('.bottom-nav a');
 const whatsapp = 'https://wa.me/905510146926';
 const customization = document.querySelector('#customization');
 
+const colorSwatches = {
+  Standart: '#a18791',
+  Krem: '#f0e2ca',
+  'Pudra pembe': '#e4b4c6',
+  Bordo: '#702840',
+  Beyaz: '#fff',
+  Pembe: '#db89ae',
+};
+
+function enhanceColorFields() {
+  const menus = [];
+  for (const field of customization.querySelectorAll('.color-field')) {
+    const select = field.querySelector('select');
+    const label = field.firstChild.textContent.trim();
+    const wrapper = document.createElement('div');
+    wrapper.className = 'color-field';
+    const caption = document.createElement('span');
+    caption.textContent = label;
+    const menu = document.createElement('details');
+    menu.className = 'color-menu';
+    const summary = document.createElement('summary');
+    const list = document.createElement('div');
+    list.className = 'color-options glass';
+    list.setAttribute('role', 'group');
+    list.setAttribute('aria-label', label);
+
+    function colorLabel(container, name) {
+      const dot = document.createElement('span');
+      dot.className = 'color-dot';
+      dot.style.setProperty('--swatch', colorSwatches[name]);
+      dot.setAttribute('aria-hidden', 'true');
+      container.replaceChildren(dot, document.createTextNode(name));
+    }
+
+    function refreshSelection() {
+      const name = select.selectedOptions[0].text;
+      colorLabel(summary, name);
+      summary.setAttribute('aria-label', label + ': ' + name);
+      for (const button of list.children) {
+        button.setAttribute('aria-pressed', String(button.value === select.value));
+      }
+    }
+
+    for (const option of select.options) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.value = option.value;
+      colorLabel(button, option.text);
+      button.addEventListener('click', () => {
+        select.value = button.value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        menu.open = false;
+        summary.focus();
+      });
+      list.append(button);
+    }
+    select.addEventListener('change', refreshSelection);
+    menu.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !menu.open) return;
+      event.preventDefault();
+      menu.open = false;
+      summary.focus();
+    });
+    summary.addEventListener('click', () => {
+      for (const other of menus) {
+        if (other !== menu) other.open = false;
+      }
+    });
+    menus.push(menu);
+    menu.append(summary, list);
+    select.hidden = true;
+    field.replaceWith(wrapper);
+    wrapper.append(caption, select, menu);
+    refreshSelection();
+  }
+  document.addEventListener('click', event => {
+    for (const menu of menus) {
+      if (!menu.contains(event.target)) menu.open = false;
+    }
+  });
+}
+
 function optionLines(options) {
   return [
     options.wrap && 'Ambalaj rengi: ' + options.wrap,
@@ -48,6 +130,7 @@ if (productId !== null) {
     link.removeAttribute('aria-current');
   }
   if (selectedProduct) {
+    enhanceColorFields();
     document.title = selectedProduct.name + ' | Sidelya Çiçek';
     document.querySelector('#detail-title').textContent = selectedProduct.name;
     document.querySelector('#detail-description').textContent = selectedProduct.description;
