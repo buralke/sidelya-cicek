@@ -216,6 +216,14 @@ input, textarea { border: 1px solid #a9828e; border-radius: .75rem; background: 
 .product-copy p { color: var(--muted); line-height: 1.6; }
 #detail-price { color: var(--wine); font-size: 1.3rem; font-weight: 700; }
 .product-contact { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; }
+#customization fieldset { min-width: 0; margin: 0 0 1rem; padding: .5rem 1rem 1rem; border: 1px solid #70284040; border-radius: 1.2rem; background: #fff7; }
+#customization legend { padding: 0 .4rem; font-weight: 700; }
+.option-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr)); gap: 0 .8rem; }
+.option-grid select { width: 100%; padding: .65rem; border: 1px solid #a9828e; border-radius: .75rem; background: white; color: inherit; font: inherit; }
+.product-copy .option-note { margin: .25rem 0 0; font-size: .82rem; }
+.cart-row small { display: block; color: var(--muted); overflow-wrap: anywhere; }
+.cart-row > div { min-width: 0; }
+.cart-row button { flex-shrink: 0; }
 @media (max-width: 740px) {
   .product-layout { grid-template-columns: 1fr; }
 }

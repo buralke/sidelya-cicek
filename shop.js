@@ -14,6 +14,23 @@ const selectedProduct = products.find(product => product.id === productId);
 const collection = document.querySelector('#buketler');
 const navigationLinks = document.querySelectorAll('.bottom-nav a');
 const whatsapp = 'https://wa.me/905510146926';
+const customization = document.querySelector('#customization');
+
+function optionLines(options) {
+  return [
+    options.wrap && 'Ambalaj rengi: ' + options.wrap,
+    options.ribbon && 'Kurdele rengi: ' + options.ribbon,
+    options.request && 'Özel istek: ' + options.request,
+  ].filter(Boolean);
+}
+
+function getCustomization() {
+  return {
+    wrap: customization.elements.wrap.value,
+    ribbon: customization.elements.ribbon.value,
+    request: customization.elements.request.value.trim(),
+  };
+}
 
 function setWhatsAppLink(link, message) {
   link.href = message ? whatsapp + '?text=' + encodeURIComponent(message) : whatsapp;
@@ -38,7 +55,13 @@ if (productId !== null) {
     const image = document.querySelector('#detail-image');
     image.src = photoUrl(selectedProduct);
     image.alt = selectedProduct.name + ' için örnek görsel';
-    setWhatsAppLink(document.querySelector('#customize'), selectedProduct.name + 'ni özelleştirmek istiyorum');
+    const updateCustomizeLink = () => {
+      const message = [selectedProduct.name + 'ni özelleştirmek istiyorum', ...optionLines(getCustomization())];
+      setWhatsAppLink(document.querySelector('#customize'), message.join('\n'));
+    };
+    customization.addEventListener('input', updateCustomizeLink);
+    customization.addEventListener('change', updateCustomizeLink);
+    updateCustomizeLink();
     setWhatsAppLink(document.querySelector('#ask'), selectedProduct.name + ' hakkında bilgi almak istiyorum');
   } else {
     document.querySelector('#product-content').hidden = true;
@@ -74,19 +97,26 @@ function renderCart() {
   items.replaceChildren();
   let count = 0;
   let subtotal = 0;
-  for (const [product, quantity] of basket) {
+  for (const [key, { product, quantity, options }] of basket) {
     count += quantity;
     subtotal += product.price * quantity;
     const row = document.createElement('div');
     row.className = 'cart-row';
-    const label = document.createElement('span');
-    label.textContent = product.name + ' × ' + quantity;
+    const label = document.createElement('div');
+    const title = document.createElement('span');
+    title.textContent = product.name + ' × ' + quantity;
+    label.append(title);
+    for (const line of optionLines(options)) {
+      const detail = document.createElement('small');
+      detail.textContent = line;
+      label.append(detail);
+    }
     const remove = document.createElement('button');
     remove.textContent = 'Bir adet çıkar';
     remove.setAttribute('aria-label', product.name + ' sepetten bir adet çıkar');
     remove.onclick = () => {
-      if (quantity === 1) basket.delete(product);
-      else basket.set(product, quantity - 1);
+      if (quantity === 1) basket.delete(key);
+      else basket.set(key, { product, options, quantity: quantity - 1 });
       saveBasket();
       renderCart();
     };
@@ -99,13 +129,21 @@ function renderCart() {
   paymentStatus.textContent = '';
 }
 
+function basketKey(product, options) {
+  return JSON.stringify([product.id, options.wrap || '', options.ribbon || '', options.request || '']);
+}
+
 function loadBasket() {
   basket.clear();
   try {
     const saved = JSON.parse(sessionStorage.getItem('sidelya-basket') || '{}');
-    for (const product of products) {
-      const count = saved?.[product.id];
-      if (Number.isSafeInteger(count) && count > 0) basket.set(product, count);
+    const rows = Array.isArray(saved) ? saved : Object.entries(saved || {}).map(([id, quantity]) => ({ id, quantity, options: {} }));
+    for (const row of rows) {
+      const product = products.find(candidate => candidate.id === row?.id);
+      if (product && Number.isSafeInteger(row.quantity) && row.quantity > 0) {
+        const options = row.options || {};
+        basket.set(basketKey(product, options), { product, quantity: row.quantity, options });
+      }
     }
   } catch {
     // The current page can still keep an in-memory basket.
@@ -115,7 +153,7 @@ function loadBasket() {
 
 function saveBasket() {
   try {
-    const items = Object.fromEntries(Array.from(basket, ([product, count]) => [product.id, count]));
+    const items = Array.from(basket.values(), ({ product, quantity, options }) => ({ id: product.id, quantity, options }));
     sessionStorage.setItem('sidelya-basket', JSON.stringify(items));
   } catch {
     // Storage may be unavailable in some browsing sessions.
@@ -123,12 +161,16 @@ function saveBasket() {
 }
 
 if (selectedProduct) {
-  document.querySelector('#add').onclick = () => {
-    basket.set(selectedProduct, (basket.get(selectedProduct) ?? 0) + 1);
+  customization.addEventListener('submit', event => {
+    event.preventDefault();
+    const options = getCustomization();
+    const key = basketKey(selectedProduct, options);
+    const quantity = (basket.get(key)?.quantity ?? 0) + 1;
+    basket.set(key, { product: selectedProduct, options, quantity });
     saveBasket();
     renderCart();
     cart.showModal();
-  };
+  });
 }
 loadBasket();
 window.addEventListener('pageshow', event => {
