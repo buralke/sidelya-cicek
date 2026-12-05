@@ -1,16 +1,52 @@
 const products = [
-  { id: 'gul', name: 'Gül Buketi', price: 1090, photo: '1518895949257-7621c3c786d7', description: 'Klasik gül buketi.' },
-  { id: 'papatya', name: 'Papatya Buketi', price: 790, photo: '1490750967868-88aa4486c946', description: 'Açık tonlarda mevsim çiçekleriyle hazırlanan buket.' },
-  { id: 'mevsim', name: 'Mevsim Buketi', price: 950, photo: '1561181286-d3fee7d55364', description: 'Mevsim çiçeklerinden renkli bir seçki.' },
+  { id: 'gul', name: 'Gül Buketi', price: 1090, photo: '1518895949257-7621c3c786d7', description: 'Güllerin öne çıktığı klasik bir buket. Yıldönümü, kutlama veya romantik bir sürpriz için tercih edebilirsin.' },
+  { id: 'papatya', name: 'Papatya Buketi', price: 790, photo: '1490750967868-88aa4486c946', description: 'Papatyaların açık tonlarda mevsim çiçekleriyle buluştuğu ferah bir buket. Bir teşekkür veya içinden gelen bir sürpriz için güzel bir seçenek.' },
+  { id: 'mevsim', name: 'Mevsim Buketi', price: 950, photo: '1561181286-d3fee7d55364', description: 'Mevsim çiçeklerinden oluşan renkli bir buket. Kullanılan çiçekleri ve renk seçeneklerini WhatsApp üzerinden sorabilirsin.' },
 ];
 const money = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
 const basket = new Map();
-const detail = document.querySelector('#detail');
 const cart = document.querySelector('#cart');
 const checkout = document.querySelector('#checkout');
 const paymentStatus = document.querySelector('#payment-status');
 const photoUrl = product => 'https://images.unsplash.com/photo-' + product.photo + '?auto=format&fit=crop&w=900&q=80';
-let selectedProduct;
+const productId = new URLSearchParams(location.search).get('buket');
+const selectedProduct = products.find(product => product.id === productId);
+const collection = document.querySelector('#buketler');
+const navigationLinks = document.querySelectorAll('.bottom-nav a');
+const whatsapp = 'https://wa.me/905510146926';
+
+function setWhatsAppLink(link, message) {
+  link.href = message ? whatsapp + '?text=' + encodeURIComponent(message) : whatsapp;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+}
+
+setWhatsAppLink(document.querySelector('[data-whatsapp]'));
+if (productId !== null) {
+  document.querySelector('.hero').hidden = true;
+  collection.hidden = true;
+  document.querySelector('#product-page').hidden = false;
+  for (const link of navigationLinks) {
+    link.href = './' + link.hash;
+    link.removeAttribute('aria-current');
+  }
+  if (selectedProduct) {
+    document.title = selectedProduct.name + ' | Sidelya Çiçek';
+    document.querySelector('#detail-title').textContent = selectedProduct.name;
+    document.querySelector('#detail-description').textContent = selectedProduct.description;
+    document.querySelector('#detail-price').textContent = money.format(selectedProduct.price);
+    const image = document.querySelector('#detail-image');
+    image.src = photoUrl(selectedProduct);
+    image.alt = selectedProduct.name + ' için örnek görsel';
+    setWhatsAppLink(document.querySelector('#customize'), selectedProduct.name + 'ni özelleştirmek istiyorum');
+    setWhatsAppLink(document.querySelector('#ask'), selectedProduct.name + ' hakkında bilgi almak istiyorum');
+  } else {
+    document.querySelector('#product-content').hidden = true;
+    document.querySelector('#product-missing').hidden = false;
+    document.querySelector('#product-page').setAttribute('aria-label', 'Buket bulunamadı');
+    document.querySelector('#product-page').removeAttribute('aria-labelledby');
+  }
+}
 
 for (const product of products) {
   const card = document.createElement('article');
@@ -23,20 +59,12 @@ for (const product of products) {
   name.textContent = product.name;
   const price = document.createElement('p');
   price.textContent = money.format(product.price);
-  const button = document.createElement('button');
-  button.textContent = 'İncele';
-  button.setAttribute('aria-label', product.name + ' detaylarını incele');
-  button.onclick = () => {
-    selectedProduct = product;
-    document.querySelector('#detail-title').textContent = product.name;
-    document.querySelector('#detail-description').textContent = product.description;
-    document.querySelector('#detail-price').textContent = money.format(product.price);
-    const detailImage = document.querySelector('#detail-image');
-    detailImage.src = photoUrl(product);
-    detailImage.alt = image.alt;
-    detail.showModal();
-  };
-  body.append(name, price, button);
+  const link = document.createElement('a');
+  link.className = 'contact-link';
+  link.textContent = 'İncele';
+  link.href = '?buket=' + encodeURIComponent(product.id);
+  link.setAttribute('aria-label', product.name + ' detaylarını incele');
+  body.append(name, price, link);
   card.append(image, body);
   document.querySelector('#products').append(card);
 }
@@ -59,6 +87,7 @@ function renderCart() {
     remove.onclick = () => {
       if (quantity === 1) basket.delete(product);
       else basket.set(product, quantity - 1);
+      saveBasket();
       renderCart();
     };
     row.append(label, remove);
@@ -70,16 +99,42 @@ function renderCart() {
   paymentStatus.textContent = '';
 }
 
-document.querySelector('#add').onclick = () => {
-  basket.set(selectedProduct, (basket.get(selectedProduct) ?? 0) + 1);
+function loadBasket() {
+  basket.clear();
+  try {
+    const saved = JSON.parse(sessionStorage.getItem('sidelya-basket') || '{}');
+    for (const product of products) {
+      const count = saved?.[product.id];
+      if (Number.isSafeInteger(count) && count > 0) basket.set(product, count);
+    }
+  } catch {
+    // The current page can still keep an in-memory basket.
+  }
   renderCart();
-  detail.close();
-  cart.showModal();
-};
-document.querySelector('#open-cart').onclick = () => cart.showModal();
+}
 
-const navigationLinks = document.querySelectorAll('.bottom-nav a');
-const collection = document.querySelector('#buketler');
+function saveBasket() {
+  try {
+    const items = Object.fromEntries(Array.from(basket, ([product, count]) => [product.id, count]));
+    sessionStorage.setItem('sidelya-basket', JSON.stringify(items));
+  } catch {
+    // Storage may be unavailable in some browsing sessions.
+  }
+}
+
+if (selectedProduct) {
+  document.querySelector('#add').onclick = () => {
+    basket.set(selectedProduct, (basket.get(selectedProduct) ?? 0) + 1);
+    saveBasket();
+    renderCart();
+    cart.showModal();
+  };
+}
+loadBasket();
+window.addEventListener('pageshow', event => {
+  if (event.persisted) loadBasket();
+});
+document.querySelector('#open-cart').onclick = () => cart.showModal();
 
 function updateNavigation() {
   const section = collection.getBoundingClientRect().top < window.innerHeight * 0.55
@@ -91,9 +146,11 @@ function updateNavigation() {
   }
 }
 
-window.addEventListener('scroll', updateNavigation, { passive: true });
-window.addEventListener('resize', updateNavigation);
-updateNavigation();
+if (productId === null) {
+  window.addEventListener('scroll', updateNavigation, { passive: true });
+  window.addEventListener('resize', updateNavigation);
+  updateNavigation();
+}
 checkout.elements.date.min = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Istanbul' }).format(new Date());
 checkout.addEventListener('submit', event => {
   event.preventDefault();

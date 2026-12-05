@@ -16,11 +16,29 @@
     <h1 id="hero-title">Bir buket,<br><em>bin duygu.</em></h1>
     <p>Doğum gününden içinden gelen sürprizlere, sevdiklerine bir buket gönder.</p>
     <a class="primary" href="#buketler">Buketleri keşfet <span aria-hidden="true">↗</span></a>
+    <a class="contact-link glass" data-whatsapp>WhatsApp <span aria-hidden="true">↗</span></a>
   </div>
 </section>
 <section id="buketler" class="collection" aria-labelledby="collection-title">
   <div class="collection-heading"><h2 id="collection-title">Buketler</h2><p>Önizleme kataloğu · Örnek ürün ve fiyatlar</p></div>
   <div id="products" class="products"></div>
+</section>
+<section id="product-page" class="product-page" hidden aria-labelledby="detail-title">
+  <a class="back-link" href="./#buketler">← Tüm buketler</a>
+  <div id="product-content" class="product-layout">
+    <img id="detail-image" alt="">
+    <div class="product-copy glass">
+      <h1 id="detail-title"></h1>
+      <p id="detail-description"></p>
+      <p id="detail-price"></p>
+      <button id="add" class="primary">Sepete ekle</button>
+      <div class="product-contact">
+        <a id="customize" class="contact-link glass">Özelleştirmek için iletişime geç</a>
+        <a id="ask" class="contact-link glass">Bilgi almak istiyorum</a>
+      </div>
+    </div>
+  </div>
+  <p id="product-missing" hidden>Buket bulunamadı.</p>
 </section>
 </main>
 <footer>Sidelya Çiçek</footer>
@@ -29,7 +47,6 @@
   <a href="#buketler"><span class="nav-icon nav-flower" aria-hidden="true">✿</span>Buketler</a>
   <button id="open-cart" aria-haspopup="dialog" aria-controls="cart"><span class="nav-icon nav-bag" aria-hidden="true"></span>Sepet <span id="cart-count" aria-live="polite">0</span></button>
 </nav>
-<dialog id="detail" aria-labelledby="detail-title"><div class="dialog-top"><h2 id="detail-title"></h2><form method="dialog"><button aria-label="Ürün detayını kapat">✕</button></form></div><img id="detail-image" alt=""><p id="detail-description"></p><p id="detail-price"></p><button id="add" class="primary">Sepete ekle</button></dialog>
 <dialog id="cart" aria-labelledby="cart-title"><div class="dialog-top"><h2 id="cart-title">Sepetim</h2><form method="dialog"><button aria-label="Sepeti kapat">✕</button></form></div><div id="cart-items"></div><p id="subtotal"></p><form id="checkout" hidden>
 <h3>Üyeliksiz sipariş</h3>
 <label>Teslimat bölgesi <input name="district" required autocomplete="address-level2"></label>
