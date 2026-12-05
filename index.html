@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7efe8">
 <title>Sidelya Çiçek</title>
-<link rel="stylesheet" href="style.css?v=7">
-<script src="shop.js?v=7" defer></script>
+<link rel="stylesheet" href="style.css?v=8">
+<script src="shop.js?v=8" defer></script>
 </head>
 <body>
 <main id="anasayfa">
@@ -26,14 +26,26 @@
     <button type="button" data-slide="2" aria-pressed="false">Papatyalar</button>
   </div>
 </section>
-<section id="kesfet" class="collection occasion-gallery" aria-labelledby="occasion-title">
-  <h2 id="occasion-title">Gönderim amacına göre keşfet</h2>
-  <div class="occasion-gallery-grid">
-    <a class="occasion-card" href="#buketler" data-shop-occasion="dogum"><span>Doğum günü <span aria-hidden="true">↗</span></span></a>
-    <a class="occasion-card" href="#buketler" data-shop-occasion="sevgili"><span>Sevgiliye <span aria-hidden="true">↗</span></span></a>
-    <a class="occasion-card" href="#buketler" data-shop-occasion="tesekkur"><span>Teşekkür <span aria-hidden="true">↗</span></span></a>
-  </div>
-</section>
+<div id="kesfet">
+  <section class="occasion-section" data-occasion-photo="dogum" aria-labelledby="occasion-birthday">
+    <div class="occasion-panel glass">
+      <h2 id="occasion-birthday">Doğum günü</h2>
+      <a class="primary" href="#buketler" data-shop-occasion="dogum">Doğum günü buketleri <span aria-hidden="true">&#8599;&#65038;</span></a>
+    </div>
+  </section>
+  <section class="occasion-section" data-occasion-photo="sevgili" aria-labelledby="occasion-love">
+    <div class="occasion-panel glass">
+      <h2 id="occasion-love">Sevgiliye</h2>
+      <a class="primary" href="#buketler" data-shop-occasion="sevgili">Sevgiliye buketler <span aria-hidden="true">&#8599;&#65038;</span></a>
+    </div>
+  </section>
+  <section class="occasion-section" data-occasion-photo="tesekkur" aria-labelledby="occasion-thanks">
+    <div class="occasion-panel glass">
+      <h2 id="occasion-thanks">Teşekkür</h2>
+      <a class="primary" href="#buketler" data-shop-occasion="tesekkur">Teşekkür buketleri <span aria-hidden="true">&#8599;&#65038;</span></a>
+    </div>
+  </section>
+</div>
 <section id="buketler" class="collection" aria-labelledby="collection-title">
   <div class="collection-heading"><h2 id="collection-title">Buketler</h2><p>Önizleme kataloğu · Örnek ürün ve fiyatlar</p></div>
   <div id="occasion-filters" class="occasion-filters" role="group" aria-label="Gönderim amacına göre buket seç">

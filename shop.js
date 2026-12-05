@@ -208,8 +208,12 @@ if (productId === null) {
   }
 
   for (const button of slideButtons) button.onclick = () => showSlide(Number(button.dataset.slide));
-  for (const [index, link] of document.querySelectorAll('[data-shop-occasion]').entries()) {
-    link.style.setProperty('--occasion-photo', 'url("' + photoUrl(slides[index].product) + '")');
+  const occasionPhotos = { dogum: products[2], sevgili: products[0], tesekkur: products[1] };
+  for (const section of document.querySelectorAll('[data-occasion-photo]')) {
+    const product = occasionPhotos[section.dataset.occasionPhoto];
+    section.style.setProperty('--occasion-photo', 'url("' + photoUrl(product, 1900) + '")');
+  }
+  for (const link of document.querySelectorAll('[data-shop-occasion]')) {
     link.onclick = () => {
       search.value = '';
       setOccasion(link.dataset.shopOccasion);

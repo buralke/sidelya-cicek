@@ -63,16 +63,23 @@ main:has(.hero:not([hidden])) { padding-top: 0; }
 .hero-controls { position: absolute; left: clamp(1rem, 7vw, 7rem); bottom: 5.8rem; display: flex; gap: .2rem; padding: .3rem; border-radius: 3rem; }
 .hero-controls button { border-color: transparent; padding: .5rem .75rem; }
 .hero-controls [aria-pressed="true"] { color: #fff; background: var(--wine); }
-.occasion-gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: 1rem; margin-top: 1.4rem; }
-.occasion-card {
+.occasion-section {
   display: grid;
-  align-items: end;
-  min-height: 210px;
-  padding: .75rem;
-  border-radius: 1.65rem;
-  background: linear-gradient(transparent, #32101d66), var(--occasion-photo) center / cover, #945b70;
+  place-items: end start;
+  width: 100%;
+  min-height: 100svh;
+  padding: 2rem clamp(1rem, 7vw, 7rem) calc(6rem + var(--dock-bottom));
+  background: linear-gradient(10deg, #32101d8c, transparent 70%), var(--occasion-photo, none) center / cover, #945b70;
 }
-.occasion-card > span { display: flex; justify-content: space-between; padding: .7rem 1rem; border-radius: 2rem; background: #fff0f5df; font-weight: 700; }
+.occasion-panel {
+  width: min(100%, 570px);
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border-radius: clamp(1.4rem, 3vw, 2.4rem);
+}
+.occasion-panel h2 {
+  margin-bottom: 1.15rem;
+  font-size: clamp(2.8rem, 7vw, 6rem);
+}
 
 .brand { display: flex; align-items: center; gap: .65rem; font-weight: 700; }
 .brand img { width: 42px; height: 42px; object-fit: cover; border-radius: 50%; }
