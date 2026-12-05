@@ -39,16 +39,16 @@ button {
 
 main { padding-top: clamp(.55rem, 2.6vw, 2.5rem); }
 .hero {
-  width: var(--page-width);
-  min-height: clamp(490px, 78svh, 760px);
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
   margin: auto;
-  padding: clamp(1rem, 5vw, 5rem);
+  padding: 6rem clamp(1rem, 7vw, 7rem) 10rem;
   display: grid;
   align-items: center;
   justify-items: start;
-  border-radius: clamp(1.7rem, 4vw, 3.6rem);
-  background: linear-gradient(90deg, #34142261, #3d182415),
-    url('https://images.unsplash.com/photo-1561181286-d3fee7d55364?auto=format&fit=crop&w=1900&q=85') center / cover, #a1657d;
+  background: linear-gradient(90deg, #240a18bf, #220c2030),
+    var(--hero-photo, url('https://images.unsplash.com/photo-1561181286-d3fee7d55364?auto=format&fit=crop&w=1900&q=85')) center / cover, #754257;
   box-shadow: 0 20px 65px #4b263a24;
 }
 
@@ -57,6 +57,22 @@ main { padding-top: clamp(.55rem, 2.6vw, 2.5rem); }
   padding: clamp(1.25rem, 4vw, 3.5rem);
   border-radius: clamp(1.35rem, 4vw, 3rem);
 }
+main:has(.hero:not([hidden])) { padding-top: 0; }
+.hero-panel h1 { max-width: 12ch; margin-top: 0; }
+.hero-brand { position: absolute; top: 1.25rem; left: clamp(1rem, 7vw, 7rem); padding: .45rem .9rem .45rem .45rem; border-radius: 3rem; }
+.hero-controls { position: absolute; left: clamp(1rem, 7vw, 7rem); bottom: 5.8rem; display: flex; gap: .2rem; padding: .3rem; border-radius: 3rem; }
+.hero-controls button { border-color: transparent; padding: .5rem .75rem; }
+.hero-controls [aria-pressed="true"] { color: #fff; background: var(--wine); }
+.occasion-gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); gap: 1rem; margin-top: 1.4rem; }
+.occasion-card {
+  display: grid;
+  align-items: end;
+  min-height: 210px;
+  padding: .75rem;
+  border-radius: 1.65rem;
+  background: linear-gradient(transparent, #32101d66), var(--occasion-photo) center / cover, #945b70;
+}
+.occasion-card > span { display: flex; justify-content: space-between; padding: .7rem 1rem; border-radius: 2rem; background: #fff0f5df; font-weight: 700; }
 
 .brand { display: flex; align-items: center; gap: .65rem; font-weight: 700; }
 .brand img { width: 42px; height: 42px; object-fit: cover; border-radius: 50%; }
@@ -188,7 +204,7 @@ input, textarea { border: 1px solid #a9828e; border-radius: .75rem; background: 
 :focus-visible { outline: 2px solid #a84568; outline-offset: 3px; }
 
 @media (max-width: 580px) {
-  .hero { align-items: end; min-height: clamp(480px, 73svh, 650px); padding: .65rem; }
+  .hero { align-items: center; min-height: max(600px, 100svh); padding: 6rem 1rem 10rem; }
   .hero-panel { width: 100%; }
   .collection-heading { align-items: start; flex-direction: column; }
 }

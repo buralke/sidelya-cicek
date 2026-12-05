@@ -5,18 +5,33 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7efe8">
 <title>Sidelya Çiçek</title>
-<link rel="stylesheet" href="style.css?v=6">
-<script src="shop.js?v=6" defer></script>
+<link rel="stylesheet" href="style.css?v=7">
+<script src="shop.js?v=7" defer></script>
 </head>
 <body>
 <main id="anasayfa">
 <section class="hero" aria-labelledby="hero-title">
+  <div class="brand hero-brand glass"><img src="logo.jpeg" alt=""> Sidelya Çiçek</div>
   <div class="hero-panel glass">
-    <div class="brand"><img src="logo.jpeg" alt=""> Sidelya Çiçek</div>
-    <h1 id="hero-title">Bir buket,<br><em>bin duygu.</em></h1>
-    <p>Doğum gününden içinden gelen sürprizlere, sevdiklerine bir buket gönder.</p>
-    <a class="primary" href="#buketler">Buketleri keşfet <span aria-hidden="true">↗</span></a>
+    <div aria-live="polite">
+      <h1 id="hero-title">Bir buket, bin duygu.</h1>
+      <p id="hero-description">Doğum gününden içinden gelen sürprizlere, sevdiklerine bir buket gönder.</p>
+    </div>
+    <a id="hero-shop" class="primary" href="#buketler"><span>Buketleri keşfet</span> <span aria-hidden="true">↗</span></a>
     <a class="contact-link glass" data-whatsapp>WhatsApp <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="hero-controls glass" role="group" aria-label="Açılış vitrini">
+    <button type="button" data-slide="0" aria-pressed="true">Mevsim</button>
+    <button type="button" data-slide="1" aria-pressed="false">Güller</button>
+    <button type="button" data-slide="2" aria-pressed="false">Papatyalar</button>
+  </div>
+</section>
+<section id="kesfet" class="collection occasion-gallery" aria-labelledby="occasion-title">
+  <h2 id="occasion-title">Gönderim amacına göre keşfet</h2>
+  <div class="occasion-gallery-grid">
+    <a class="occasion-card" href="#buketler" data-shop-occasion="dogum"><span>Doğum günü <span aria-hidden="true">↗</span></span></a>
+    <a class="occasion-card" href="#buketler" data-shop-occasion="sevgili"><span>Sevgiliye <span aria-hidden="true">↗</span></span></a>
+    <a class="occasion-card" href="#buketler" data-shop-occasion="tesekkur"><span>Teşekkür <span aria-hidden="true">↗</span></span></a>
   </div>
 </section>
 <section id="buketler" class="collection" aria-labelledby="collection-title">

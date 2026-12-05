@@ -11,7 +11,7 @@ const paymentStatus = document.querySelector('#payment-status');
 const cartSummary = document.querySelector('#cart-summary');
 const cartTitle = document.querySelector('#cart-title');
 const startCheckout = document.querySelector('#start-checkout');
-const photoUrl = product => 'https://images.unsplash.com/photo-' + product.photo + '?auto=format&fit=crop&w=900&q=80';
+const photoUrl = (product, width = 900) => 'https://images.unsplash.com/photo-' + product.photo + '?auto=format&fit=crop&w=' + width + '&q=80';
 const productId = new URLSearchParams(location.search).get('buket');
 const selectedProduct = products.find(product => product.id === productId);
 const collection = document.querySelector('#buketler');
@@ -127,6 +127,7 @@ for (const link of document.querySelectorAll('[data-whatsapp]')) setWhatsAppLink
 if (productId !== null) {
   document.querySelector('.hero').hidden = true;
   collection.hidden = true;
+  document.querySelector('#kesfet').hidden = true;
   document.querySelector('#order-guide').hidden = true;
   document.querySelector('#product-page').hidden = false;
   for (const link of navigationLinks) {
@@ -184,8 +185,36 @@ if (productId === null) {
   const sort = document.querySelector('#bouquet-sort');
   const filters = document.querySelectorAll('[data-occasion]');
   const productsGrid = document.querySelector('#products');
+  const hero = document.querySelector('.hero');
+  const title = document.querySelector('#hero-title');
+  const description = document.querySelector('#hero-description');
+  const heroShop = document.querySelector('#hero-shop');
+  const slideButtons = document.querySelectorAll('[data-slide]');
+  const slides = [
+    { title: title.textContent, description: description.textContent, product: products[2], href: '#buketler', label: 'Buketleri keşfet' },
+    { title: 'Güllerle anlat.', description: 'Romantik bir sürpriz için klasik gül buketi.', product: products[0], href: '?buket=gul', label: 'Gül Buketini incele' },
+    { title: 'Bir demet papatya.', description: 'Bir teşekkür ya da küçük bir sürpriz için.', product: products[1], href: '?buket=papatya', label: 'Papatya Buketini incele' },
+  ];
   let occasion = '';
 
+  function showSlide(index) {
+    const slide = slides[index];
+    title.textContent = slide.title;
+    description.textContent = slide.description;
+    heroShop.href = slide.href;
+    heroShop.querySelector('span').textContent = slide.label;
+    hero.style.setProperty('--hero-photo', 'url("' + photoUrl(slide.product, 1900) + '")');
+    for (const button of slideButtons) button.setAttribute('aria-pressed', String(Number(button.dataset.slide) === index));
+  }
+
+  for (const button of slideButtons) button.onclick = () => showSlide(Number(button.dataset.slide));
+  for (const [index, link] of document.querySelectorAll('[data-shop-occasion]').entries()) {
+    link.style.setProperty('--occasion-photo', 'url("' + photoUrl(slides[index].product) + '")');
+    link.onclick = () => {
+      search.value = '';
+      setOccasion(link.dataset.shopOccasion);
+    };
+  }
   function renderCatalog() {
     const query = search.value.trim().toLocaleLowerCase('tr');
     const results = products.filter(product =>
@@ -199,13 +228,12 @@ if (productId === null) {
       : 'Bu aramaya uygun buket bulunamadı.';
   }
 
-  for (const button of filters) {
-    button.onclick = () => {
-      occasion = button.dataset.occasion;
-      for (const filter of filters) filter.setAttribute('aria-pressed', String(filter === button));
-      renderCatalog();
-    };
+  function setOccasion(value) {
+    occasion = value;
+    for (const filter of filters) filter.setAttribute('aria-pressed', String(filter.dataset.occasion === value));
+    renderCatalog();
   }
+  for (const button of filters) button.onclick = () => setOccasion(button.dataset.occasion);
   search.addEventListener('input', renderCatalog);
   sort.addEventListener('click', () => {
     sort.setAttribute('aria-pressed', String(sort.getAttribute('aria-pressed') !== 'true'));
