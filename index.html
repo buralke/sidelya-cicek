@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7efe8">
 <title>Sidelya Çiçek</title>
-<link rel="stylesheet" href="style.css?v=4">
-<script src="shop.js?v=4" defer></script>
+<link rel="stylesheet" href="style.css?v=5">
+<script src="shop.js?v=5" defer></script>
 </head>
 <body>
 <main id="anasayfa">
@@ -46,6 +46,7 @@
           <p class="option-note">Örnek seçenekler. Renk ve stok durumunu WhatsApp üzerinden teyit edebilirsin.</p>
         </fieldset>
         <button id="add" class="primary">Sepete ekle</button>
+        <p id="add-status" role="status"></p>
       </form>
       <div class="product-contact">
         <a id="customize" class="contact-link glass">Özelleştirmek için iletişime geç</a>
@@ -62,8 +63,11 @@
   <a href="#buketler"><span class="nav-icon nav-flower" aria-hidden="true">✿</span>Buketler</a>
   <button id="open-cart" aria-haspopup="dialog" aria-controls="cart"><span class="nav-icon nav-bag" aria-hidden="true"></span>Sepet <span id="cart-count" aria-live="polite">0</span></button>
 </nav>
-<dialog id="cart" aria-labelledby="cart-title"><div class="dialog-top"><h2 id="cart-title">Sepetim</h2><form method="dialog"><button aria-label="Sepeti kapat">✕</button></form></div><div id="cart-items"></div><p id="subtotal"></p><form id="checkout" hidden>
-<h3>Üyeliksiz sipariş</h3>
+<dialog id="cart" aria-labelledby="cart-title"><div class="dialog-top"><h2 id="cart-title">Sepetim</h2><form method="dialog"><button aria-label="Sepeti kapat">✕</button></form></div>
+<div id="cart-summary"><div id="cart-items"></div><p id="subtotal"></p><button id="start-checkout" class="primary" type="button" hidden>Sipariş ver</button></div>
+<form id="checkout" hidden>
+<button id="back-to-cart" type="button">← Sepete dön</button>
+<h3 id="checkout-title" tabindex="-1">Üyeliksiz sipariş</h3>
 <label>Teslimat bölgesi <input name="district" required autocomplete="address-level2"></label>
 <label>Teslimat tarihi <input name="date" type="date" required></label>
 <label>Alıcının adı soyadı <input name="recipient" required></label>

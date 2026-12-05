@@ -8,6 +8,9 @@ const basket = new Map();
 const cart = document.querySelector('#cart');
 const checkout = document.querySelector('#checkout');
 const paymentStatus = document.querySelector('#payment-status');
+const cartSummary = document.querySelector('#cart-summary');
+const cartTitle = document.querySelector('#cart-title');
+const startCheckout = document.querySelector('#start-checkout');
 const photoUrl = product => 'https://images.unsplash.com/photo-' + product.photo + '?auto=format&fit=crop&w=900&q=80';
 const productId = new URLSearchParams(location.search).get('buket');
 const selectedProduct = products.find(product => product.id === productId);
@@ -208,8 +211,7 @@ function renderCart() {
   }
   document.querySelector('#cart-count').textContent = count;
   document.querySelector('#subtotal').textContent = count ? 'Ürün toplamı: ' + money.format(subtotal) : 'Sepetin boş.';
-  checkout.hidden = count === 0;
-  paymentStatus.textContent = '';
+  startCheckout.hidden = count === 0;
 }
 
 function basketKey(product, options) {
@@ -252,14 +254,37 @@ if (selectedProduct) {
     basket.set(key, { product: selectedProduct, options, quantity });
     saveBasket();
     renderCart();
-    cart.showModal();
+    const status = document.querySelector('#add-status');
+    status.textContent = selectedProduct.name + ' sepete eklendi. Sepette ' + document.querySelector('#cart-count').textContent + ' ürün var.';
   });
 }
 loadBasket();
 window.addEventListener('pageshow', event => {
   if (event.persisted) loadBasket();
 });
-document.querySelector('#open-cart').onclick = () => cart.showModal();
+function showCartSummary() {
+  cartTitle.textContent = 'Sepetim';
+  cartSummary.hidden = false;
+  checkout.hidden = true;
+  paymentStatus.textContent = '';
+  cart.scrollTop = 0;
+}
+
+document.querySelector('#open-cart').onclick = () => {
+  showCartSummary();
+  cart.showModal();
+};
+startCheckout.onclick = () => {
+  cartTitle.textContent = 'Sipariş';
+  cartSummary.hidden = true;
+  checkout.hidden = false;
+  cart.scrollTop = 0;
+  document.querySelector('#checkout-title').focus({ preventScroll: true });
+};
+document.querySelector('#back-to-cart').onclick = () => {
+  showCartSummary();
+  startCheckout.focus();
+};
 
 function updateNavigation() {
   const section = collection.getBoundingClientRect().top < window.innerHeight * 0.55
