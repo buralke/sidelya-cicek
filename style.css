@@ -64,6 +64,8 @@ main:has(.hero:not([hidden])) { padding-top: 0; }
 .hero-controls button { border-color: transparent; padding: .5rem .75rem; }
 .hero-controls [aria-pressed="true"] { color: #fff; background: var(--wine); }
 .occasion-section {
+  --seam-color: #503440;
+  --seam-size: clamp(95px, 19svh, 185px);
   position: relative;
   isolation: isolate;
   display: grid;
@@ -73,17 +75,36 @@ main:has(.hero:not([hidden])) { padding-top: 0; }
   padding: 2rem clamp(1rem, 7vw, 7rem) calc(6rem + var(--dock-bottom));
   background: linear-gradient(10deg, #32101d8c, transparent 70%), var(--occasion-photo, none) center / cover, #945b70;
 }
-.occasion-video {
+.occasion-section::before,
+.occasion-section::after {
+  content: "";
   position: absolute;
   z-index: -1;
+  inset-inline: 0;
+  height: var(--seam-size);
+  pointer-events: none;
+}
+.occasion-section + .occasion-section::before {
+  top: 0;
+  background: linear-gradient(to bottom, var(--seam-color), #5034409c 38%, #50344035 70%, transparent);
+}
+.occasion-section:has(+ .occasion-section)::after {
+  bottom: 0;
+  background: linear-gradient(to top, var(--seam-color), #5034409c 38%, #50344035 70%, transparent);
+}
+.occasion-video {
+  position: absolute;
+  z-index: -2;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   opacity: 0;
+  transition: opacity .55s ease;
   pointer-events: none;
 }
 .occasion-video.is-ready { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .occasion-video { transition: none; } }
 .occasion-video-toggle {
   position: absolute;
   top: max(1rem, env(safe-area-inset-top));
