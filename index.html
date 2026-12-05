@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7efe8">
+<title>Sidelya Çiçek</title>
+<link rel="stylesheet" href="style.css">
+<script src="shop.js" defer></script>
+</head>
+<body>
+<main id="anasayfa">
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-panel glass">
+    <div class="brand"><img src="logo.jpeg" alt=""> Sidelya Çiçek</div>
+    <h1 id="hero-title">Bir buket,<br><em>bin duygu.</em></h1>
+    <p>Doğum gününden içinden gelen sürprizlere, sevdiklerine bir buket gönder.</p>
+    <a class="primary" href="#buketler">Buketleri keşfet <span aria-hidden="true">↗</span></a>
+  </div>
+</section>
+<section id="buketler" class="collection" aria-labelledby="collection-title">
+  <div class="collection-heading"><h2 id="collection-title">Buketler</h2><p>Önizleme kataloğu · Örnek ürün ve fiyatlar</p></div>
+  <div id="products" class="products"></div>
+</section>
+</main>
+<footer>Sidelya Çiçek</footer>
+<nav class="bottom-nav glass" aria-label="Ana menü">
+  <a href="#anasayfa" aria-current="location"><span class="nav-icon nav-home" aria-hidden="true"></span>Ana sayfa</a>
+  <a href="#buketler"><span class="nav-icon nav-flower" aria-hidden="true">✿</span>Buketler</a>
+  <button id="open-cart" aria-haspopup="dialog" aria-controls="cart"><span class="nav-icon nav-bag" aria-hidden="true"></span>Sepet <span id="cart-count" aria-live="polite">0</span></button>
+</nav>
+<dialog id="detail" aria-labelledby="detail-title"><div class="dialog-top"><h2 id="detail-title"></h2><form method="dialog"><button aria-label="Ürün detayını kapat">✕</button></form></div><img id="detail-image" alt=""><p id="detail-description"></p><p id="detail-price"></p><button id="add" class="primary">Sepete ekle</button></dialog>
+<dialog id="cart" aria-labelledby="cart-title"><div class="dialog-top"><h2 id="cart-title">Sepetim</h2><form method="dialog"><button aria-label="Sepeti kapat">✕</button></form></div><div id="cart-items"></div><p id="subtotal"></p><form id="checkout" hidden>
+<h3>Üyeliksiz sipariş</h3>
+<label>Teslimat bölgesi <input name="district" required autocomplete="address-level2"></label>
+<label>Teslimat tarihi <input name="date" type="date" required></label>
+<label>Alıcının adı soyadı <input name="recipient" required></label>
+<label>Alıcının telefonu <input name="telephone" type="tel" required></label>
+<label>Teslimat adresi <textarea name="address" required autocomplete="street-address"></textarea></label>
+<label>Sipariş e-postası <input name="email" type="email" required autocomplete="email"></label>
+<label>Kart notu (isteğe bağlı) <textarea name="note" maxlength="250"></textarea></label>
+<p>Önizlemede teslimat ücreti hesaplanmaz ve kart bilgisi alınmaz.</p>
+<button class="primary">Ödeme adımını önizle</button><p role="status" id="payment-status"></p>
+</form></dialog>
+</body></html>
