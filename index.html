@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7efe8">
 <title>Sidelya Çiçek</title>
-<link rel="stylesheet" href="style.css?v=5">
-<script src="shop.js?v=5" defer></script>
+<link rel="stylesheet" href="style.css?v=6">
+<script src="shop.js?v=6" defer></script>
 </head>
 <body>
 <main id="anasayfa">
@@ -21,7 +21,27 @@
 </section>
 <section id="buketler" class="collection" aria-labelledby="collection-title">
   <div class="collection-heading"><h2 id="collection-title">Buketler</h2><p>Önizleme kataloğu · Örnek ürün ve fiyatlar</p></div>
+  <div id="occasion-filters" class="occasion-filters" role="group" aria-label="Gönderim amacına göre buket seç">
+    <button type="button" data-occasion="" aria-pressed="true">Tüm buketler</button>
+    <button type="button" data-occasion="dogum" aria-pressed="false">Doğum günü</button>
+    <button type="button" data-occasion="sevgili" aria-pressed="false">Sevgiliye</button>
+    <button type="button" data-occasion="tesekkur" aria-pressed="false">Teşekkür</button>
+  </div>
+  <div class="catalog-tools glass">
+    <label>Buket ara <input id="bouquet-search" type="search" placeholder="Buket adı veya çiçek türü"></label>
+    <button type="button" id="bouquet-sort" aria-pressed="false">En düşük fiyat önce</button>
+  </div>
+  <p id="catalog-status" role="status"></p>
   <div id="products" class="products"></div>
+</section>
+<section id="order-guide" class="order-guide glass" aria-labelledby="guide-title">
+  <h2 id="guide-title">Nasıl sipariş verilir?</h2>
+  <ol>
+    <li><strong>Buketini seç</strong><p>Ürün detayında ambalaj ve kurdele rengini seçebilir, özel isteğini yazabilirsin.</p></li>
+    <li><strong>Teslimatı planla</strong><p>Sepetten “Sipariş ver” adımına geçip teslimat tarihini, alıcı bilgilerini ve kart notunu gir.</p></li>
+    <li><strong>Siparişi gözden geçir</strong><p>Bu önizlemede sipariş formunu deneyebilirsin. Canlı ödeme henüz açık değil.</p></li>
+  </ol>
+  <a class="contact-link" data-whatsapp>Bir sorun mu var? WhatsApp’tan yaz <span aria-hidden="true">↗</span></a>
 </section>
 <section id="product-page" class="product-page" hidden aria-labelledby="detail-title">
   <a class="back-link" href="./#buketler">← Tüm buketler</a>

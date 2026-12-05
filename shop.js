@@ -1,7 +1,7 @@
 const products = [
-  { id: 'gul', name: 'Gül Buketi', price: 1090, photo: '1518895949257-7621c3c786d7', description: 'Güllerin öne çıktığı klasik bir buket. Yıldönümü, kutlama veya romantik bir sürpriz için tercih edebilirsin.' },
-  { id: 'papatya', name: 'Papatya Buketi', price: 790, photo: '1490750967868-88aa4486c946', description: 'Papatyaların açık tonlarda mevsim çiçekleriyle buluştuğu ferah bir buket. Bir teşekkür veya içinden gelen bir sürpriz için güzel bir seçenek.' },
-  { id: 'mevsim', name: 'Mevsim Buketi', price: 950, photo: '1561181286-d3fee7d55364', description: 'Mevsim çiçeklerinden oluşan renkli bir buket. Kullanılan çiçekleri ve renk seçeneklerini WhatsApp üzerinden sorabilirsin.' },
+  { id: 'gul', name: 'Gül Buketi', price: 1090, photo: '1518895949257-7621c3c786d7', occasions: ['sevgili', 'dogum'], description: 'Güllerin öne çıktığı klasik bir buket. Yıldönümü, kutlama veya romantik bir sürpriz için tercih edebilirsin.' },
+  { id: 'papatya', name: 'Papatya Buketi', price: 790, photo: '1490750967868-88aa4486c946', occasions: ['tesekkur', 'dogum'], description: 'Papatyaların açık tonlarda mevsim çiçekleriyle buluştuğu ferah bir buket. Bir teşekkür veya içinden gelen bir sürpriz için güzel bir seçenek.' },
+  { id: 'mevsim', name: 'Mevsim Buketi', price: 950, photo: '1561181286-d3fee7d55364', occasions: ['dogum', 'tesekkur'], description: 'Mevsim çiçeklerinden oluşan renkli bir buket. Kullanılan çiçekleri ve renk seçeneklerini WhatsApp üzerinden sorabilirsin.' },
 ];
 const money = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
 const basket = new Map();
@@ -123,10 +123,11 @@ function setWhatsAppLink(link, message) {
   link.rel = 'noopener noreferrer';
 }
 
-setWhatsAppLink(document.querySelector('[data-whatsapp]'));
+for (const link of document.querySelectorAll('[data-whatsapp]')) setWhatsAppLink(link);
 if (productId !== null) {
   document.querySelector('.hero').hidden = true;
   collection.hidden = true;
+  document.querySelector('#order-guide').hidden = true;
   document.querySelector('#product-page').hidden = false;
   for (const link of navigationLinks) {
     link.href = './' + link.hash;
@@ -157,7 +158,7 @@ if (productId !== null) {
   }
 }
 
-for (const product of products) {
+function productCard(product) {
   const card = document.createElement('article');
   const image = document.createElement('img');
   image.src = photoUrl(product);
@@ -175,7 +176,42 @@ for (const product of products) {
   link.setAttribute('aria-label', product.name + ' detaylarını incele');
   body.append(name, price, link);
   card.append(image, body);
-  document.querySelector('#products').append(card);
+  return card;
+}
+
+if (productId === null) {
+  const search = document.querySelector('#bouquet-search');
+  const sort = document.querySelector('#bouquet-sort');
+  const filters = document.querySelectorAll('[data-occasion]');
+  const productsGrid = document.querySelector('#products');
+  let occasion = '';
+
+  function renderCatalog() {
+    const query = search.value.trim().toLocaleLowerCase('tr');
+    const results = products.filter(product =>
+      (!occasion || product.occasions.includes(occasion)) &&
+      (product.name + ' ' + product.description).toLocaleLowerCase('tr').includes(query)
+    );
+    if (sort.getAttribute('aria-pressed') === 'true') results.sort((a, b) => a.price - b.price);
+    productsGrid.replaceChildren(...results.map(productCard));
+    document.querySelector('#catalog-status').textContent = results.length
+      ? results.length + ' buket'
+      : 'Bu aramaya uygun buket bulunamadı.';
+  }
+
+  for (const button of filters) {
+    button.onclick = () => {
+      occasion = button.dataset.occasion;
+      for (const filter of filters) filter.setAttribute('aria-pressed', String(filter === button));
+      renderCatalog();
+    };
+  }
+  search.addEventListener('input', renderCatalog);
+  sort.addEventListener('click', () => {
+    sort.setAttribute('aria-pressed', String(sort.getAttribute('aria-pressed') !== 'true'));
+    renderCatalog();
+  });
+  renderCatalog();
 }
 
 function renderCart() {

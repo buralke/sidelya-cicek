@@ -285,6 +285,24 @@ input, textarea { border: 1px solid #a9828e; border-radius: .75rem; background: 
   border: 1px solid #70284050;
   background: var(--swatch);
 }
+.occasion-filters { display: flex; flex-wrap: wrap; gap: .55rem; margin: 1rem 0; }
+.occasion-filters [aria-pressed="true"] { background: var(--wine); color: white; }
+.catalog-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .4fr);
+  gap: 1rem;
+  padding: .35rem 1rem;
+  border-radius: 1.2rem;
+}
+.catalog-tools button { align-self: end; margin-bottom: .75rem; }
+.catalog-tools button[aria-pressed="true"] { background: var(--wine); color: white; }
+#catalog-status { color: var(--muted); font-size: .9rem; }
+.order-guide { width: var(--page-width); margin: 0 auto 4rem; padding: clamp(1.3rem, 4vw, 3rem); border-radius: 2rem; }
+.order-guide ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); gap: 1.5rem; padding-left: 1.25rem; }
+.order-guide p { color: var(--muted); line-height: 1.55; }
+@media (max-width: 540px) {
+  .catalog-tools { grid-template-columns: 1fr; gap: 0; }
+}
 @media (max-width: 740px) {
   .product-layout { grid-template-columns: 1fr; }
 }
