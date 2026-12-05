@@ -123,6 +123,63 @@ function setWhatsAppLink(link, message) {
   link.rel = 'noopener noreferrer';
 }
 
+function setOccasionVideo(section, source) {
+  if (!('IntersectionObserver' in window)) return;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const video = document.createElement('video');
+  video.className = 'occasion-video';
+  video.muted = true;
+  video.defaultMuted = true;
+  video.playsInline = true;
+  video.loop = true;
+  video.preload = 'none';
+  video.setAttribute('aria-hidden', 'true');
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'occasion-video-toggle glass';
+  let visible = false;
+  let enabled = !reducedMotion.matches;
+
+  function updatePlayback() {
+    toggle.textContent = enabled ? 'Videoyu duraklat' : 'Videoyu oynat';
+    if (!enabled || !visible || document.hidden) {
+      video.pause();
+      return;
+    }
+    if (!video.hasAttribute('src')) video.src = source;
+    video.play().catch(error => {
+      if (error.name !== 'NotAllowedError') return;
+      enabled = false;
+      updatePlayback();
+    });
+  }
+
+  toggle.onclick = () => {
+    enabled = !enabled;
+    updatePlayback();
+  };
+  video.addEventListener('playing', () => video.classList.add('is-ready'));
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting && entry.intersectionRatio >= .5;
+    updatePlayback();
+  }, { threshold: .5 });
+  video.addEventListener('error', () => {
+    observer.disconnect();
+    video.classList.remove('is-ready');
+    toggle.hidden = true;
+  });
+  document.addEventListener('visibilitychange', updatePlayback);
+  reducedMotion.addEventListener('change', event => {
+    enabled = !event.matches;
+    if (!enabled) video.classList.remove('is-ready');
+    updatePlayback();
+  });
+  section.prepend(video);
+  section.append(toggle);
+  updatePlayback();
+  observer.observe(section);
+}
+
 for (const link of document.querySelectorAll('[data-whatsapp]')) setWhatsAppLink(link);
 if (productId !== null) {
   document.querySelector('.hero').hidden = true;
@@ -209,9 +266,16 @@ if (productId === null) {
 
   for (const button of slideButtons) button.onclick = () => showSlide(Number(button.dataset.slide));
   const occasionPhotos = { dogum: products[2], sevgili: products[0], tesekkur: products[1] };
+  const occasionVideos = {
+    dogum: '6955836/6955836-hd_1864_1048_25fps.mp4',
+    sevgili: '1494279/1494279-hd_1920_1080_24fps.mp4',
+    tesekkur: '4321753/4321753-uhd_2560_1440_25fps.mp4',
+  };
   for (const section of document.querySelectorAll('[data-occasion-photo]')) {
-    const product = occasionPhotos[section.dataset.occasionPhoto];
+    const occasionKey = section.dataset.occasionPhoto;
+    const product = occasionPhotos[occasionKey];
     section.style.setProperty('--occasion-photo', 'url("' + photoUrl(product, 1900) + '")');
+    setOccasionVideo(section, 'https://videos.pexels.com/video-files/' + occasionVideos[occasionKey]);
   }
   for (const link of document.querySelectorAll('[data-shop-occasion]')) {
     link.onclick = () => {
