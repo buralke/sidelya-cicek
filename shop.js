@@ -193,7 +193,7 @@ if (productId !== null) {
   }
   if (selectedProduct) {
     enhanceColorFields();
-    document.title = selectedProduct.name + ' | Sidelya Çiçek';
+    document.title = selectedProduct.name + ' | ' + document.title;
     document.querySelector('#detail-title').textContent = selectedProduct.name;
     document.querySelector('#detail-description').textContent = selectedProduct.description;
     document.querySelector('#detail-price').textContent = money.format(selectedProduct.price);
