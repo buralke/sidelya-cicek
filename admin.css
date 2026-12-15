@@ -384,6 +384,34 @@ body.admin-body {
   accent-color: #fff;
 }
 
+.admin-cust-fields {
+  display: grid;
+  gap: .75rem;
+  padding-top: .25rem;
+}
+
+.admin-cust-group {
+  display: grid;
+  gap: .5rem;
+  padding: .6rem .7rem;
+  border-radius: .85rem;
+  border: 1px solid #70284026;
+  background: #ffffff90;
+}
+
+.admin-quick-color {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: .45rem;
+  align-items: center;
+}
+
+.admin-chip .color-dot {
+  flex-basis: .78rem;
+  width: .78rem;
+  height: .78rem;
+}
+
 .admin-photo-box {
   display: grid;
   grid-template-columns: 96px minmax(0, 1fr);

@@ -179,6 +179,29 @@
     }));
   }
 
+  function normalizeProductCustomization(rawCust, wraps, ribbons) {
+    const cust = rawCust && typeof rawCust === 'object' ? rawCust : {};
+    const validWrapValues = new Set(wraps.map(opt => opt.value));
+    const validRibbonValues = new Set(ribbons.map(opt => opt.value));
+    const selectedWraps = Array.isArray(cust.wraps)
+      ? cust.wraps.map(v => String(v)).filter(v => validWrapValues.has(v))
+      : wraps.map(opt => opt.value);
+    const selectedRibbons = Array.isArray(cust.ribbons)
+      ? cust.ribbons.map(v => String(v)).filter(v => validRibbonValues.has(v))
+      : ribbons.map(opt => opt.value);
+
+    return {
+      enabled: cust.enabled !== false,
+      allowWrap: cust.allowWrap !== false,
+      wraps: Array.from(new Set(selectedWraps)),
+      allowRibbon: cust.allowRibbon !== false,
+      ribbons: Array.from(new Set(selectedRibbons)),
+      allowRequest: cust.allowRequest !== false,
+      requestPlaceholder: String(cust.requestPlaceholder || '').trim(),
+      note: String(cust.note || '').trim(),
+    };
+  }
+
   function normalizeCatalog(raw) {
     const base = cloneData(DEFAULT_CATALOG);
     if (!raw || typeof raw !== 'object') return base;
@@ -218,26 +241,35 @@
         }))
       : base.heroSlides;
 
-    const products = Array.isArray(raw.products)
-      ? raw.products.map(product => {
-          const name = String(product?.name || '').trim() || 'Buket';
-          const id = slugify(product?.id || name) || 'buket';
-          const cats = Array.isArray(product?.categories)
-            ? product.categories
-            : Array.isArray(product?.occasions)
-              ? product.occasions
-              : [];
-          return {
-            id,
-            name,
-            price: Math.max(0, Number(product?.price) || 0),
-            photo: String(product?.photo || '').trim(),
-            categories: Array.from(new Set(cats.map(c => slugify(c)).filter(Boolean))),
-            description: String(product?.description || '').trim(),
-            active: product?.active !== false,
-          };
-        })
-      : base.products;
+    const normalizedOptions = {
+      wraps: normalizeOptionList(raw.options?.wraps, base.options.wraps),
+      ribbons: normalizeOptionList(raw.options?.ribbons, base.options.ribbons),
+    };
+
+    const productsSource = Array.isArray(raw.products) ? raw.products : base.products;
+    const products = productsSource.map(product => {
+      const name = String(product?.name || '').trim() || 'Buket';
+      const id = slugify(product?.id || name) || 'buket';
+      const cats = Array.isArray(product?.categories)
+        ? product.categories
+        : Array.isArray(product?.occasions)
+          ? product.occasions
+          : [];
+      return {
+        id,
+        name,
+        price: Math.max(0, Number(product?.price) || 0),
+        photo: String(product?.photo || '').trim(),
+        categories: Array.from(new Set(cats.map(c => slugify(c)).filter(Boolean))),
+        description: String(product?.description || '').trim(),
+        active: product?.active !== false,
+        customization: normalizeProductCustomization(
+          product?.customization,
+          normalizedOptions.wraps,
+          normalizedOptions.ribbons
+        ),
+      };
+    });
 
     return {
       version: Number(raw.version) || 1,
@@ -256,10 +288,7 @@
       },
       heroSlides,
       categories,
-      options: {
-        wraps: normalizeOptionList(raw.options?.wraps, base.options.wraps),
-        ribbons: normalizeOptionList(raw.options?.ribbons, base.options.ribbons),
-      },
+      options: normalizedOptions,
       products,
     };
   }

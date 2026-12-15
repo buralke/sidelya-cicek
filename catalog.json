@@ -103,7 +103,17 @@
       "photo": "1518895949257-7621c3c786d7",
       "categories": ["sevgili", "dogum"],
       "description": "Güllerin öne çıktığı klasik bir buket. Yıldönümü, kutlama veya romantik bir sürpriz için tercih edebilirsin.",
-      "active": true
+      "active": true,
+      "customization": {
+        "enabled": true,
+        "allowWrap": true,
+        "wraps": ["", "Krem", "Pudra pembe", "Bordo"],
+        "allowRibbon": true,
+        "ribbons": ["", "Beyaz", "Pembe", "Bordo"],
+        "allowRequest": true,
+        "requestPlaceholder": "",
+        "note": ""
+      }
     },
     {
       "id": "papatya",
@@ -112,7 +122,17 @@
       "photo": "1490750967868-88aa4486c946",
       "categories": ["tesekkur", "dogum"],
       "description": "Papatyaların açık tonlarda mevsim çiçekleriyle buluştuğu ferah bir buket. Bir teşekkür veya içinden gelen bir sürpriz için güzel bir seçenek.",
-      "active": true
+      "active": true,
+      "customization": {
+        "enabled": true,
+        "allowWrap": true,
+        "wraps": ["", "Krem", "Pudra pembe", "Bordo"],
+        "allowRibbon": true,
+        "ribbons": ["", "Beyaz", "Pembe", "Bordo"],
+        "allowRequest": true,
+        "requestPlaceholder": "",
+        "note": ""
+      }
     },
     {
       "id": "mevsim",
@@ -121,7 +141,17 @@
       "photo": "1561181286-d3fee7d55364",
       "categories": ["dogum", "tesekkur"],
       "description": "Mevsim çiçeklerinden oluşan renkli bir buket. Kullanılan çiçekleri ve renk seçeneklerini WhatsApp üzerinden sorabilirsin.",
-      "active": true
+      "active": true,
+      "customization": {
+        "enabled": true,
+        "allowWrap": true,
+        "wraps": ["", "Krem", "Pudra pembe", "Bordo"],
+        "allowRibbon": true,
+        "ribbons": ["", "Beyaz", "Pembe", "Bordo"],
+        "allowRequest": true,
+        "requestPlaceholder": "",
+        "note": ""
+      }
     }
   ]
 }

@@ -185,17 +185,109 @@
   const productSearch = document.querySelector('#admin-product-search');
   const productFilter = document.querySelector('#admin-product-filter');
   const productPhotoPreview = document.querySelector('#product-photo-preview');
+  const wrapChipsEl = document.querySelector('#product-wrap-chips');
+  const ribbonChipsEl = document.querySelector('#product-ribbon-chips');
+  const custFieldsEl = document.querySelector('#product-cust-fields');
+  const reqPlaceholderWrap = document.querySelector('#product-request-placeholder-wrap');
   let productIdEditedManually = false;
 
+  function getCheckedValues(container) {
+    return Array.from(container.querySelectorAll('input:checked')).map(el => el.value);
+  }
+
+  function setCheckedValues(container, values) {
+    const set = new Set(values);
+    for (const input of container.querySelectorAll('input')) {
+      input.checked = set.has(input.value);
+    }
+  }
+
   function getCheckedCategoryIds() {
-    return Array.from(document.querySelectorAll('#product-category-chips input:checked')).map(el => el.value);
+    return getCheckedValues(document.querySelector('#product-category-chips'));
   }
 
   function setCheckedCategoryIds(ids) {
-    const set = new Set(ids);
-    for (const input of document.querySelectorAll('#product-category-chips input')) {
-      input.checked = set.has(input.value);
+    setCheckedValues(document.querySelector('#product-category-chips'), ids);
+  }
+
+  function syncCustVisibility() {
+    custFieldsEl.hidden = !productForm.elements.custEnabled.checked;
+    wrapChipsEl.hidden = !productForm.elements.allowWrap.checked;
+    ribbonChipsEl.hidden = !productForm.elements.allowRibbon.checked;
+    reqPlaceholderWrap.hidden = !productForm.elements.allowRequest.checked;
+  }
+
+  function renderOptionChips(optionsKey, container, defaultAll = true) {
+    const hasExisting = container.children.length > 0;
+    const current = hasExisting
+      ? getCheckedValues(container)
+      : defaultAll
+        ? catalog.options[optionsKey].map(opt => opt.value)
+        : [];
+    container.replaceChildren();
+    for (const opt of catalog.options[optionsKey]) {
+      const label = document.createElement('label');
+      label.className = 'admin-chip';
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.value = opt.value;
+      input.checked = current.includes(opt.value);
+      const dot = document.createElement('span');
+      dot.className = 'color-dot';
+      dot.style.setProperty('--swatch', opt.color);
+      dot.setAttribute('aria-hidden', 'true');
+      label.append(input, dot, document.createTextNode(opt.name));
+      container.append(label);
     }
+  }
+
+  function setupQuickColorAdder(optionsKey, chipsEl, toggleBtn, boxEl, nameInput, colorInput, saveBtn, label) {
+    toggleBtn.addEventListener('click', () => {
+      boxEl.hidden = !boxEl.hidden;
+      if (!boxEl.hidden) nameInput.focus();
+    });
+    saveBtn.addEventListener('click', () => {
+      const name = nameInput.value.trim();
+      if (!name) return;
+      const value = name.toLocaleLowerCase('tr') === 'standart' ? '' : name;
+      const existing = catalog.options[optionsKey].find(opt => opt.value === value);
+      if (existing) {
+        setStatus('"' + name + '" zaten mevcut.', true);
+        return;
+      }
+      catalog.options[optionsKey].push({ name, value, color: colorInput.value });
+      const selected = getCheckedValues(chipsEl);
+      selected.push(value);
+      nameInput.value = '';
+      boxEl.hidden = true;
+      commitLocalChange('"' + name + '" ' + label + ' eklendi.');
+      setCheckedValues(chipsEl, selected);
+    });
+  }
+
+  setupQuickColorAdder(
+    'wraps',
+    wrapChipsEl,
+    document.querySelector('#quick-add-wrap-btn'),
+    document.querySelector('#quick-wrap-box'),
+    document.querySelector('#quick-wrap-name'),
+    document.querySelector('#quick-wrap-color'),
+    document.querySelector('#quick-wrap-save'),
+    'ambalaj rengi'
+  );
+  setupQuickColorAdder(
+    'ribbons',
+    ribbonChipsEl,
+    document.querySelector('#quick-add-ribbon-btn'),
+    document.querySelector('#quick-ribbon-box'),
+    document.querySelector('#quick-ribbon-name'),
+    document.querySelector('#quick-ribbon-color'),
+    document.querySelector('#quick-ribbon-save'),
+    'kurdele rengi'
+  );
+
+  for (const toggleName of ['custEnabled', 'allowWrap', 'allowRibbon', 'allowRequest']) {
+    productForm.elements[toggleName].addEventListener('change', syncCustVisibility);
   }
 
   function renderProductCategoryPicker() {
@@ -240,10 +332,17 @@
     productForm.reset();
     productForm.elements.editIndex.value = '-1';
     productForm.elements.active.checked = true;
+    productForm.elements.custEnabled.checked = true;
+    productForm.elements.allowWrap.checked = true;
+    productForm.elements.allowRibbon.checked = true;
+    productForm.elements.allowRequest.checked = true;
     productIdEditedManually = false;
     document.querySelector('#product-form-title').textContent = 'Yeni ürün ekle';
     document.querySelector('#product-submit-btn').textContent = 'Ürünü kaydet';
     setCheckedCategoryIds([]);
+    setCheckedValues(wrapChipsEl, catalog.options.wraps.map(opt => opt.value));
+    setCheckedValues(ribbonChipsEl, catalog.options.ribbons.map(opt => opt.value));
+    syncCustVisibility();
     updatePhotoPreview(productForm.elements.photo, productPhotoPreview);
     renderProductsList();
   }
@@ -251,6 +350,7 @@
   function editProduct(index) {
     const product = catalog.products[index];
     if (!product) return;
+    const cust = product.customization || {};
     productForm.elements.editIndex.value = String(index);
     productForm.elements.name.value = product.name;
     productForm.elements.id.value = product.id;
@@ -258,10 +358,19 @@
     productForm.elements.photo.value = product.photo;
     productForm.elements.description.value = product.description;
     productForm.elements.active.checked = product.active !== false;
+    productForm.elements.custEnabled.checked = cust.enabled !== false;
+    productForm.elements.allowWrap.checked = cust.allowWrap !== false;
+    productForm.elements.allowRibbon.checked = cust.allowRibbon !== false;
+    productForm.elements.allowRequest.checked = cust.allowRequest !== false;
+    productForm.elements.requestPlaceholder.value = cust.requestPlaceholder || '';
+    productForm.elements.custNote.value = cust.note || '';
     productIdEditedManually = true;
     document.querySelector('#product-form-title').textContent = 'Ürünü düzenle: ' + product.name;
     document.querySelector('#product-submit-btn').textContent = 'Değişiklikleri kaydet';
     setCheckedCategoryIds(product.categories);
+    setCheckedValues(wrapChipsEl, Array.isArray(cust.wraps) ? cust.wraps : catalog.options.wraps.map(o => o.value));
+    setCheckedValues(ribbonChipsEl, Array.isArray(cust.ribbons) ? cust.ribbons : catalog.options.ribbons.map(o => o.value));
+    syncCustVisibility();
     updatePhotoPreview(productForm.elements.photo, productPhotoPreview);
     renderProductsList();
     productForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -324,6 +433,20 @@
         meta.append(pill);
       }
 
+      const cust = product.customization || {};
+      const custPill = document.createElement('span');
+      custPill.className = 'admin-pill' + (cust.enabled === false ? ' is-off' : '');
+      if (cust.enabled === false) {
+        custPill.textContent = 'Özelleştirme kapalı';
+      } else {
+        const parts = [];
+        if (cust.allowWrap !== false && cust.wraps?.length) parts.push(cust.wraps.length + ' ambalaj');
+        if (cust.allowRibbon !== false && cust.ribbons?.length) parts.push(cust.ribbons.length + ' kurdele');
+        if (cust.allowRequest !== false) parts.push('özel istek');
+        custPill.textContent = parts.length ? parts.join(' · ') : 'Seçenek yok';
+      }
+      meta.append(custPill);
+
       const actions = document.createElement('div');
       actions.className = 'admin-item-actions';
       actions.append(
@@ -383,6 +506,16 @@
       categories: getCheckedCategoryIds(),
       description: productForm.elements.description.value.trim(),
       active: productForm.elements.active.checked,
+      customization: {
+        enabled: productForm.elements.custEnabled.checked,
+        allowWrap: productForm.elements.allowWrap.checked,
+        wraps: getCheckedValues(wrapChipsEl),
+        allowRibbon: productForm.elements.allowRibbon.checked,
+        ribbons: getCheckedValues(ribbonChipsEl),
+        allowRequest: productForm.elements.allowRequest.checked,
+        requestPlaceholder: productForm.elements.requestPlaceholder.value.trim(),
+        note: productForm.elements.custNote.value.trim(),
+      },
     };
 
     if (editIndex >= 0 && catalog.products[editIndex]) {
@@ -1078,6 +1211,9 @@
     document.querySelector('#admin-brand-name').textContent = catalog.site.brandName + ' · Yönetim';
     document.querySelector('#admin-brand-logo').src = catalog.site.logo || 'logo.jpeg';
     renderProductCategoryPicker();
+    renderOptionChips('wraps', wrapChipsEl, true);
+    renderOptionChips('ribbons', ribbonChipsEl, true);
+    syncCustVisibility();
     renderProductsList();
     renderCategoriesList();
     renderSlideHrefHelper();

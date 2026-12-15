@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7efe8">
 <title>Yönetim Paneli | Sidelya Çiçek Evi</title>
-<link rel="stylesheet" href="style.css?v=11">
-<link rel="stylesheet" href="admin.css?v=1">
-<script src="catalog-store.js?v=11" defer></script>
-<script src="admin.js?v=1" defer></script>
+<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="admin.css?v=2">
+<script src="catalog-store.js?v=12" defer></script>
+<script src="admin.js?v=2" defer></script>
 </head>
 <body class="admin-body">
 <div class="admin-shell">
@@ -95,6 +95,63 @@
         <label>Açıklama
           <textarea name="description" rows="3" placeholder="Buket içeriği, çiçek türleri ve gönderim önerisi"></textarea>
         </label>
+
+        <div class="admin-category-picker admin-cust-box">
+          <div class="admin-picker-head">
+            <span>Ürüne özel özelleştirme seçenekleri</span>
+            <label class="admin-check-row" style="margin:0;font-weight:600">
+              <input name="custEnabled" type="checkbox" checked>
+              <span>Aktif</span>
+            </label>
+          </div>
+
+          <div id="product-cust-fields" class="admin-cust-fields">
+            <div class="admin-cust-group">
+              <div class="admin-picker-head">
+                <label class="admin-check-row" style="margin:0">
+                  <input name="allowWrap" type="checkbox" checked>
+                  <span>Ambalaj rengi seçimi</span>
+                </label>
+                <button type="button" id="quick-add-wrap-btn" class="admin-mini-btn">+ Yeni renk</button>
+              </div>
+              <div id="product-wrap-chips" class="admin-chip-grid"></div>
+              <div id="quick-wrap-box" class="admin-quick-color" hidden>
+                <input id="quick-wrap-name" type="text" placeholder="Ambalaj rengi adı (Örn. Siyah)">
+                <input id="quick-wrap-color" type="color" value="#f0e2ca" title="Renk tonu">
+                <button type="button" id="quick-wrap-save" class="admin-mini-btn">Ekle</button>
+              </div>
+            </div>
+
+            <div class="admin-cust-group">
+              <div class="admin-picker-head">
+                <label class="admin-check-row" style="margin:0">
+                  <input name="allowRibbon" type="checkbox" checked>
+                  <span>Kurdele rengi seçimi</span>
+                </label>
+                <button type="button" id="quick-add-ribbon-btn" class="admin-mini-btn">+ Yeni renk</button>
+              </div>
+              <div id="product-ribbon-chips" class="admin-chip-grid"></div>
+              <div id="quick-ribbon-box" class="admin-quick-color" hidden>
+                <input id="quick-ribbon-name" type="text" placeholder="Kurdele rengi adı (Örn. Altın)">
+                <input id="quick-ribbon-color" type="color" value="#db89ae" title="Renk tonu">
+                <button type="button" id="quick-ribbon-save" class="admin-mini-btn">Ekle</button>
+              </div>
+            </div>
+
+            <label class="admin-check-row" style="margin:.25rem 0 0">
+              <input name="allowRequest" type="checkbox" checked>
+              <span>Özel istek metin alanı göster</span>
+            </label>
+
+            <label id="product-request-placeholder-wrap" style="margin:.25rem 0 0">Özel istek ipucu metni (isteğe bağlı)
+              <input name="requestPlaceholder" placeholder="Örneğin daha pastel tonlar tercih ediyorum">
+            </label>
+
+            <label style="margin:.25rem 0 0">Ürüne özel alt not (isteğe bağlı)
+              <input name="custNote" placeholder="Boş bırakılırsa site geneli not gösterilir">
+            </label>
+          </div>
+        </div>
 
         <label class="admin-check-row">
           <input name="active" type="checkbox" checked>

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7efe8">
 <title>Sidelya Çiçek Evi</title>
-<link rel="stylesheet" href="style.css?v=11">
-<script src="catalog-store.js?v=11" defer></script>
-<script src="shop.js?v=11" defer></script>
+<link rel="stylesheet" href="style.css?v=12">
+<script src="catalog-store.js?v=12" defer></script>
+<script src="shop.js?v=12" defer></script>
 </head>
 <body>
 <div id="preview-banner" class="preview-banner glass" hidden>
@@ -60,17 +60,17 @@
       <p id="detail-description"></p>
       <p id="detail-price"></p>
       <form id="customization">
-        <fieldset>
+        <fieldset id="customization-fieldset">
           <legend>Özelleştirme seçenekleri</legend>
-          <div class="option-grid">
-            <label class="color-field">Ambalaj rengi
+          <div id="customization-option-grid" class="option-grid">
+            <label id="wrap-field" class="color-field">Ambalaj rengi
               <select name="wrap"><option value="">Standart</option><option>Krem</option><option>Pudra pembe</option><option>Bordo</option></select>
             </label>
-            <label class="color-field">Kurdele rengi
+            <label id="ribbon-field" class="color-field">Kurdele rengi
               <select name="ribbon"><option value="">Standart</option><option>Beyaz</option><option>Pembe</option><option>Bordo</option></select>
             </label>
           </div>
-          <label>Özel istek <textarea name="request" maxlength="250" rows="2" placeholder="Örneğin daha pastel tonlar tercih ediyorum"></textarea></label>
+          <label id="request-field">Özel istek <textarea name="request" maxlength="250" rows="2" placeholder="Örneğin daha pastel tonlar tercih ediyorum"></textarea></label>
           <p id="customization-note" class="option-note">Örnek seçenekler. Renk ve stok durumunu WhatsApp üzerinden teyit edebilirsin.</p>
         </fieldset>
         <button id="add" class="primary">Sepete ekle</button>

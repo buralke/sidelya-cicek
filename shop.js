@@ -44,6 +44,7 @@
   function enhanceColorFields(swatches) {
     const menus = [];
     for (const field of customization.querySelectorAll('.color-field')) {
+      if (field.hidden) continue;
       const select = field.querySelector('select');
       const label = field.firstChild.textContent.trim();
       const wrapper = document.createElement('div');
@@ -125,10 +126,17 @@
   }
 
   function getCustomization() {
+    const cust = selectedProduct?.customization || {};
+    if (cust.enabled === false) {
+      return { wrap: '', ribbon: '', request: '' };
+    }
+    const showWrap = cust.allowWrap !== false && (cust.wraps?.length ?? 0) > 0;
+    const showRibbon = cust.allowRibbon !== false && (cust.ribbons?.length ?? 0) > 0;
+    const showRequest = cust.allowRequest !== false;
     return {
-      wrap: customization.elements.wrap.value,
-      ribbon: customization.elements.ribbon.value,
-      request: customization.elements.request.value.trim(),
+      wrap: showWrap ? customization.elements.wrap.value : '',
+      ribbon: showRibbon ? customization.elements.ribbon.value : '',
+      request: showRequest ? customization.elements.request.value.trim() : '',
     };
   }
 
@@ -357,9 +365,40 @@
       return;
     }
 
+    const cust = selectedProduct.customization || {};
+    const custEnabled = cust.enabled !== false;
+    const wrapSet = new Set(Array.isArray(cust.wraps) ? cust.wraps : catalog.options.wraps.map(o => o.value));
+    const ribbonSet = new Set(Array.isArray(cust.ribbons) ? cust.ribbons : catalog.options.ribbons.map(o => o.value));
+    const wrapOptions = custEnabled && cust.allowWrap !== false
+      ? catalog.options.wraps.filter(opt => wrapSet.has(opt.value))
+      : [];
+    const ribbonOptions = custEnabled && cust.allowRibbon !== false
+      ? catalog.options.ribbons.filter(opt => ribbonSet.has(opt.value))
+      : [];
+    const showRequest = custEnabled && cust.allowRequest !== false;
+
+    const wrapField = document.querySelector('#wrap-field');
+    const ribbonField = document.querySelector('#ribbon-field');
+    const optionGrid = document.querySelector('#customization-option-grid');
+    const requestField = document.querySelector('#request-field');
+    const fieldset = document.querySelector('#customization-fieldset');
+
+    wrapField.hidden = wrapOptions.length === 0;
+    ribbonField.hidden = ribbonOptions.length === 0;
+    optionGrid.hidden = wrapField.hidden && ribbonField.hidden;
+    requestField.hidden = !showRequest;
+    fieldset.hidden = !custEnabled || (optionGrid.hidden && !showRequest);
+
+    if (cust.requestPlaceholder) {
+      customization.elements.request.placeholder = cust.requestPlaceholder;
+    }
+    if (cust.note) {
+      document.querySelector('#customization-note').textContent = cust.note;
+    }
+
     const swatches = {};
-    populateSelectOptions(customization.elements.wrap, catalog.options.wraps, swatches);
-    populateSelectOptions(customization.elements.ribbon, catalog.options.ribbons, swatches);
+    if (wrapOptions.length) populateSelectOptions(customization.elements.wrap, wrapOptions, swatches);
+    if (ribbonOptions.length) populateSelectOptions(customization.elements.ribbon, ribbonOptions, swatches);
     enhanceColorFields(swatches);
 
     document.title = selectedProduct.name + ' | ' + catalog.site.brandName;
