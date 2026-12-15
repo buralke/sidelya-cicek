@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "site": {
+    "brandName": "Sidelya Çiçek Evi",
+    "logo": "logo.jpeg",
+    "whatsapp": "905510146926",
+    "collectionTitle": "Buketler",
+    "collectionSubtitle": "Önizleme kataloğu · Örnek ürün ve fiyatlar",
+    "footerText": "Sidelya Çiçek Evi",
+    "orderGuideTitle": "Nasıl sipariş verilir?",
+    "orderGuideCta": "Bir sorun mu var? WhatsApp’tan yaz",
+    "orderGuideSteps": [
+      {
+        "title": "Buketini seç",
+        "description": "Ürün detayında ambalaj ve kurdele rengini seçebilir, özel isteğini yazabilirsin."
+      },
+      {
+        "title": "Teslimatı planla",
+        "description": "Sepetten “Sipariş ver” adımına geçip teslimat tarihini, alıcı bilgilerini ve kart notunu gir."
+      },
+      {
+        "title": "Siparişi gözden geçir",
+        "description": "Bu önizlemede sipariş formunu deneyebilirsin. Canlı ödeme henüz açık değil."
+      }
+    ],
+    "customizationNote": "Örnek seçenekler. Renk ve stok durumunu WhatsApp üzerinden teyit edebilirsin.",
+    "checkoutNote": "Önizlemede teslimat ücreti hesaplanmaz ve kart bilgisi alınmaz."
+  },
+  "heroSlides": [
+    {
+      "tabLabel": "Mevsim",
+      "title": "Bir buket, bin duygu.",
+      "description": "Doğum gününden içinden gelen sürprizlere, sevdiklerine bir buket gönder.",
+      "ctaLabel": "Buketleri keşfet",
+      "href": "#buketler",
+      "photo": "1561181286-d3fee7d55364"
+    },
+    {
+      "tabLabel": "Güller",
+      "title": "Güllerle anlat.",
+      "description": "Romantik bir sürpriz için klasik gül buketi.",
+      "ctaLabel": "Gül Buketini incele",
+      "href": "?buket=gul",
+      "photo": "1518895949257-7621c3c786d7"
+    },
+    {
+      "tabLabel": "Papatyalar",
+      "title": "Bir demet papatya.",
+      "description": "Bir teşekkür ya da küçük bir sürpriz için.",
+      "ctaLabel": "Papatya Buketini incele",
+      "href": "?buket=papatya",
+      "photo": "1490750967868-88aa4486c946"
+    }
+  ],
+  "categories": [
+    {
+      "id": "dogum",
+      "name": "Doğum günü",
+      "showcaseTitle": "Doğum günü",
+      "ctaLabel": "Doğum günü buketleri",
+      "photo": "1561181286-d3fee7d55364",
+      "video": "https://videos.pexels.com/video-files/6955836/6955836-hd_1864_1048_25fps.mp4",
+      "showInShowcase": true
+    },
+    {
+      "id": "sevgili",
+      "name": "Sevgiliye",
+      "showcaseTitle": "Sevgiliye",
+      "ctaLabel": "Sevgiliye buketler",
+      "photo": "1518895949257-7621c3c786d7",
+      "video": "https://videos.pexels.com/video-files/1494279/1494279-hd_1920_1080_24fps.mp4",
+      "showInShowcase": true
+    },
+    {
+      "id": "tesekkur",
+      "name": "Teşekkür",
+      "showcaseTitle": "Teşekkür",
+      "ctaLabel": "Teşekkür buketleri",
+      "photo": "1490750967868-88aa4486c946",
+      "video": "https://videos.pexels.com/video-files/4321753/4321753-uhd_2560_1440_25fps.mp4",
+      "showInShowcase": true
+    }
+  ],
+  "options": {
+    "wraps": [
+      { "name": "Standart", "value": "", "color": "#a18791" },
+      { "name": "Krem", "value": "Krem", "color": "#f0e2ca" },
+      { "name": "Pudra pembe", "value": "Pudra pembe", "color": "#e4b4c6" },
+      { "name": "Bordo", "value": "Bordo", "color": "#702840" }
+    ],
+    "ribbons": [
+      { "name": "Standart", "value": "", "color": "#a18791" },
+      { "name": "Beyaz", "value": "Beyaz", "color": "#ffffff" },
+      { "name": "Pembe", "value": "Pembe", "color": "#db89ae" },
+      { "name": "Bordo", "value": "Bordo", "color": "#702840" }
+    ]
+  },
+  "products": [
+    {
+      "id": "gul",
+      "name": "Gül Buketi",
+      "price": 1090,
+      "photo": "1518895949257-7621c3c786d7",
+      "categories": ["sevgili", "dogum"],
+      "description": "Güllerin öne çıktığı klasik bir buket. Yıldönümü, kutlama veya romantik bir sürpriz için tercih edebilirsin.",
+      "active": true
+    },
+    {
+      "id": "papatya",
+      "name": "Papatya Buketi",
+      "price": 790,
+      "photo": "1490750967868-88aa4486c946",
+      "categories": ["tesekkur", "dogum"],
+      "description": "Papatyaların açık tonlarda mevsim çiçekleriyle buluştuğu ferah bir buket. Bir teşekkür veya içinden gelen bir sürpriz için güzel bir seçenek.",
+      "active": true
+    },
+    {
+      "id": "mevsim",
+      "name": "Mevsim Buketi",
+      "price": 950,
+      "photo": "1561181286-d3fee7d55364",
+      "categories": ["dogum", "tesekkur"],
+      "description": "Mevsim çiçeklerinden oluşan renkli bir buket. Kullanılan çiçekleri ve renk seçeneklerini WhatsApp üzerinden sorabilirsin.",
+      "active": true
+    }
+  ]
+}

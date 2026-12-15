@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7efe8">
+<title>Yönetim Paneli | Sidelya Çiçek Evi</title>
+<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="admin.css?v=1">
+<script src="catalog-store.js?v=11" defer></script>
+<script src="admin.js?v=1" defer></script>
+</head>
+<body class="admin-body">
+<div class="admin-shell">
+  <header class="admin-topbar glass">
+    <div class="admin-brand-wrap">
+      <div class="brand">
+        <img id="admin-brand-logo" src="logo.jpeg" alt="">
+        <span id="admin-brand-name">Sidelya Çiçek Evi</span>
+      </div>
+      <span id="sync-badge" class="admin-badge">Yükleniyor…</span>
+    </div>
+    <div class="admin-top-actions">
+      <a class="contact-link" href="./">Canlı Site ↗</a>
+      <a class="contact-link" href="./?onizleme=1" target="_blank" rel="noopener">Taslağı Önizle ↗</a>
+      <button type="button" id="top-publish-btn" class="primary">Canlıya Yayınla</button>
+    </div>
+  </header>
+
+  <nav class="admin-tabs glass" role="tablist" aria-label="Yönetim bölümleri">
+    <button type="button" role="tab" data-tab="products" aria-selected="true">Ürünler</button>
+    <button type="button" role="tab" data-tab="categories" aria-selected="false">Kategoriler</button>
+    <button type="button" role="tab" data-tab="showcase" aria-selected="false">Vitrin &amp; Renkler</button>
+    <button type="button" role="tab" data-tab="site" aria-selected="false">Site Ayarları</button>
+    <button type="button" role="tab" data-tab="publish" aria-selected="false">GitHub &amp; Yedek</button>
+  </nav>
+
+  <div id="admin-status" class="admin-status-bar glass" role="status" aria-live="polite"></div>
+
+  <section id="tab-products" class="admin-panel" data-panel="products">
+    <div class="admin-split">
+      <div class="admin-card glass">
+        <h2>Ürünler (Buketler)</h2>
+        <p class="admin-muted">Kataloğundaki tüm buketleri ara, kategoriye göre filtrele, sırala veya düzenle.</p>
+        <div class="admin-toolbar">
+          <label>Ürün ara
+            <input id="admin-product-search" type="search" placeholder="Buket adı veya açıklama">
+          </label>
+          <label>Kategori filtresi
+            <select id="admin-product-filter"><option value="">Tüm kategoriler</option></select>
+          </label>
+        </div>
+        <div id="admin-products-list" class="admin-list"></div>
+      </div>
+
+      <form id="product-form" class="admin-card glass admin-sticky-form admin-form">
+        <h3 id="product-form-title">Yeni ürün ekle</h3>
+        <p class="admin-muted">Ürün eklerken veya güncellerken aşağıdaki listeden birden fazla kategori seçebilirsin.</p>
+        <input type="hidden" name="editIndex" value="-1">
+
+        <label>Buket adı
+          <input name="name" required placeholder="Örn. Orkide Buketi">
+        </label>
+
+        <div class="admin-grid-2">
+          <label>URL kimliği (slug)
+            <input name="id" required placeholder="orn-orkide">
+          </label>
+          <label>Fiyat (₺)
+            <input name="price" type="number" min="0" step="1" required placeholder="1250">
+          </label>
+        </div>
+
+        <div class="admin-category-picker">
+          <div class="admin-picker-head">
+            <span>Kategoriler</span>
+            <button type="button" id="quick-add-category-btn" class="admin-mini-btn">+ Yeni kategori</button>
+          </div>
+          <div id="product-category-chips" class="admin-chip-grid"></div>
+        </div>
+
+        <label>Fotoğraf (Unsplash kimliği, URL veya yüklenen yol)
+          <input name="photo" placeholder="1518895949257-7621c3c786d7 veya https://...">
+        </label>
+        <div class="admin-photo-box">
+          <img id="product-photo-preview" class="admin-photo-preview" alt="Ürün görseli önizlemesi">
+          <div>
+            <label style="margin:0">Bilgisayardan görsel seç
+              <input id="product-photo-file" type="file" accept="image/*">
+            </label>
+            <p class="admin-muted" style="margin:.35rem 0 0;font-size:.78rem">Seçilen görsel optimize edilir; GitHub'a yayınlarken otomatik olarak <code>assets/</code> klasörüne yüklenir.</p>
+          </div>
+        </div>
+
+        <label>Açıklama
+          <textarea name="description" rows="3" placeholder="Buket içeriği, çiçek türleri ve gönderim önerisi"></textarea>
+        </label>
+
+        <label class="admin-check-row">
+          <input name="active" type="checkbox" checked>
+          <span>Sitede yayında (Aktif)</span>
+        </label>
+
+        <div class="admin-form-actions">
+          <button type="submit" id="product-submit-btn" class="primary">Ürünü kaydet</button>
+          <button type="button" id="product-reset-btn">Temizle</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="tab-categories" class="admin-panel" data-panel="categories" hidden>
+    <div class="admin-split">
+      <div class="admin-card glass">
+        <h2>Kategoriler</h2>
+        <p class="admin-muted">Katalog filtre düğmelerini ve ana sayfadaki tam ekran vitrin bölümlerini yönet.</p>
+        <div id="admin-categories-list" class="admin-list"></div>
+      </div>
+
+      <form id="category-form" class="admin-card glass admin-sticky-form admin-form">
+        <h3 id="category-form-title">Yeni kategori ekle</h3>
+        <p class="admin-muted">Kategori kimliği değişirse bağlı ürünlerdeki kategori bağlantıları da otomatik güncellenir.</p>
+        <input type="hidden" name="editIndex" value="-1">
+
+        <div class="admin-grid-2">
+          <label>Kategori adı
+            <input name="name" required placeholder="Örn. Geçmiş olsun">
+          </label>
+          <label>Kategori kimliği (slug)
+            <input name="id" required placeholder="gecmis-olsun">
+          </label>
+        </div>
+
+        <div class="admin-grid-2">
+          <label>Ana sayfa vitrin başlığı
+            <input name="showcaseTitle" placeholder="Örn. Geçmiş olsun">
+          </label>
+          <label>Vitrin buton metni
+            <input name="ctaLabel" placeholder="Örn. Geçmiş olsun buketleri">
+          </label>
+        </div>
+
+        <label>Vitrin fotoğrafı (Unsplash kimliği veya URL)
+          <input name="photo" placeholder="1490750967868-88aa4486c946 veya https://...">
+        </label>
+        <div class="admin-photo-box">
+          <img id="category-photo-preview" class="admin-photo-preview" alt="Kategori görseli önizlemesi">
+          <div>
+            <label style="margin:0">Bilgisayardan görsel seç
+              <input id="category-photo-file" type="file" accept="image/*">
+            </label>
+            <p class="admin-muted" style="margin:.35rem 0 0;font-size:.78rem">Arka plan görseli olarak kullanılır.</p>
+          </div>
+        </div>
+
+        <label>Arka plan videosu URL (isteğe bağlı)
+          <input name="video" placeholder="https://videos.pexels.com/video-files/...">
+        </label>
+
+        <label class="admin-check-row">
+          <input name="showInShowcase" type="checkbox" checked>
+          <span>Ana sayfada tam ekran vitrin bölümünde göster</span>
+        </label>
+
+        <div class="admin-form-actions">
+          <button type="submit" id="category-submit-btn" class="primary">Kategoriyi kaydet</button>
+          <button type="button" id="category-reset-btn">Temizle</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="tab-showcase" class="admin-panel" data-panel="showcase" hidden>
+    <div class="admin-split">
+      <div class="admin-card glass">
+        <h2>Açılış Vitrini Slaytları</h2>
+        <p class="admin-muted">Ana sayfanın en üstündeki geçişli vitrin slaytlarını düzenle.</p>
+        <div id="admin-slides-list" class="admin-list" style="margin-bottom:1.25rem"></div>
+
+        <form id="slide-form" class="admin-form">
+          <h3 id="slide-form-title">Yeni vitrin slaytı ekle</h3>
+          <input type="hidden" name="editIndex" value="-1">
+          <div class="admin-grid-2">
+            <label>Sekme etiketi
+              <input name="tabLabel" required placeholder="Örn. Mevsim">
+            </label>
+            <label>Buton metni
+              <input name="ctaLabel" required placeholder="Örn. Buketleri keşfet">
+            </label>
+          </div>
+          <label>Başlık
+            <input name="title" required placeholder="Örn. Bir buket, bin duygu.">
+          </label>
+          <label>Açıklama
+            <textarea name="description" rows="2"></textarea>
+          </label>
+          <div class="admin-grid-2">
+            <label>Hedef bağlantı
+              <input name="href" placeholder="#buketler veya ?buket=gul">
+            </label>
+            <label>Hızlı hedef seç
+              <select id="slide-href-helper">
+                <option value="">Bağlantı seç…</option>
+              </select>
+            </label>
+          </div>
+          <label>Arka plan fotoğrafı (Unsplash kimliği veya URL)
+            <input name="photo" placeholder="1561181286-d3fee7d55364">
+          </label>
+          <div class="admin-form-actions">
+            <button type="submit" class="primary">Slaytı kaydet</button>
+            <button type="button" id="slide-reset-btn">Temizle</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="admin-card glass">
+        <h2>Ambalaj ve Kurdele Renkleri</h2>
+        <p class="admin-muted">Ürün detay sayfasındaki özelleştirme seçeneklerini ve renk noktalarını düzenle.</p>
+
+        <h3>Ambalaj Renkleri</h3>
+        <div id="admin-wraps-list" class="admin-list" style="margin:.6rem 0 1rem"></div>
+        <form id="wrap-form" class="admin-form" style="margin-bottom:1.5rem">
+          <input type="hidden" name="editIndex" value="-1">
+          <div class="admin-grid-2">
+            <label>Görünür ad
+              <input name="name" required placeholder="Örn. Siyah">
+            </label>
+            <label>Sipariş değeri (boş = Standart)
+              <input name="value" placeholder="Örn. Siyah">
+            </label>
+          </div>
+          <label>Renk tonu</label>
+          <div class="admin-swatch-row">
+            <input name="color" type="color" value="#f0e2ca">
+            <button type="submit" class="primary">Ambalaj rengini kaydet</button>
+            <button type="button" id="wrap-reset-btn">Temizle</button>
+          </div>
+        </form>
+
+        <h3>Kurdele Renkleri</h3>
+        <div id="admin-ribbons-list" class="admin-list" style="margin:.6rem 0 1rem"></div>
+        <form id="ribbon-form" class="admin-form">
+          <input type="hidden" name="editIndex" value="-1">
+          <div class="admin-grid-2">
+            <label>Görünür ad
+              <input name="name" required placeholder="Örn. Altın">
+            </label>
+            <label>Sipariş değeri (boş = Standart)
+              <input name="value" placeholder="Örn. Altın">
+            </label>
+          </div>
+          <label>Renk tonu</label>
+          <div class="admin-swatch-row">
+            <input name="color" type="color" value="#db89ae">
+            <button type="submit" class="primary">Kurdele rengini kaydet</button>
+            <button type="button" id="ribbon-reset-btn">Temizle</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-site" class="admin-panel" data-panel="site" hidden>
+    <form id="site-form" class="admin-card glass admin-form">
+      <h2>Site Ayarları ve Metinler</h2>
+      <p class="admin-muted">Marka bilgileri, WhatsApp numarası, katalog başlıkları ve sipariş rehberi adımlarını düzenle.</p>
+
+      <div class="admin-grid-2">
+        <label>Marka adı
+          <input name="brandName" required>
+        </label>
+        <label>WhatsApp numarası (ülke koduyla, sadece rakam)
+          <input name="whatsapp" required placeholder="905510146926">
+        </label>
+      </div>
+
+      <div class="admin-grid-2">
+        <label>Logo dosya yolu / URL
+          <input name="logo" required placeholder="logo.jpeg">
+        </label>
+        <label>Altbilgi (Footer) metni
+          <input name="footerText" required>
+        </label>
+      </div>
+
+      <div class="admin-grid-2">
+        <label>Katalog bölüm başlığı
+          <input name="collectionTitle" required>
+        </label>
+        <label>Katalog alt başlığı
+          <input name="collectionSubtitle">
+        </label>
+      </div>
+
+      <div class="admin-grid-2">
+        <label>Sipariş rehberi başlığı
+          <input name="orderGuideTitle" required>
+        </label>
+        <label>Sipariş rehberi WhatsApp buton metni
+          <input name="orderGuideCta" required>
+        </label>
+      </div>
+
+      <div class="admin-steps-grid" style="margin:1rem 0">
+        <div class="admin-step-box">
+          <h4>1. Adım</h4>
+          <label>Başlık <input name="step1Title" required></label>
+          <label>Açıklama <textarea name="step1Desc" rows="2"></textarea></label>
+        </div>
+        <div class="admin-step-box">
+          <h4>2. Adım</h4>
+          <label>Başlık <input name="step2Title" required></label>
+          <label>Açıklama <textarea name="step2Desc" rows="2"></textarea></label>
+        </div>
+        <div class="admin-step-box">
+          <h4>3. Adım</h4>
+          <label>Başlık <input name="step3Title" required></label>
+          <label>Açıklama <textarea name="step3Desc" rows="2"></textarea></label>
+        </div>
+      </div>
+
+      <label>Özelleştirme bilgi notu
+        <textarea name="customizationNote" rows="2"></textarea>
+      </label>
+      <label>Sipariş önizleme bilgi notu
+        <textarea name="checkoutNote" rows="2"></textarea>
+      </label>
+
+      <div class="admin-form-actions">
+        <button type="submit" class="primary">Site ayarlarını kaydet</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="tab-publish" class="admin-panel" data-panel="publish" hidden>
+    <div class="admin-split">
+      <form id="github-form" class="admin-card glass admin-form">
+        <h2>GitHub ile Canlıya Yayınla</h2>
+        <p class="admin-muted">Değişikliklerin tüm ziyaretçilere yansıması için <code>catalog.json</code> dosyasını doğrudan GitHub depona commitler.</p>
+
+        <div class="admin-grid-2">
+          <label>GitHub kullanıcı adı (Owner)
+            <input name="owner" required value="buralke">
+          </label>
+          <label>Depo adı (Repository)
+            <input name="repo" required value="sidelya-cicek">
+          </label>
+        </div>
+
+        <div class="admin-grid-2">
+          <label>Dal (Branch)
+            <input name="branch" required value="main">
+          </label>
+          <label>Veri dosyası
+            <input name="path" required value="catalog.json">
+          </label>
+        </div>
+
+        <label>GitHub Personal Access Token (PAT)
+          <div class="admin-token-row">
+            <input id="github-token-input" name="token" type="password" autocomplete="off" placeholder="github_pat_...">
+            <button type="button" id="toggle-token-btn" class="admin-mini-btn">Göster</button>
+          </div>
+        </label>
+
+        <label class="admin-check-row">
+          <input name="rememberToken" type="checkbox">
+          <span>Token'ı yalnızca bu tarayıcıda hatırla (<code>localStorage</code>)</span>
+        </label>
+
+        <div class="admin-help-box">
+          <strong>Güvenli Token Nasıl Oluşturulur?</strong>
+          <ol>
+            <li>GitHub → <em>Settings → Developer settings → Personal access tokens → Fine-grained tokens</em> sayfasına git.</li>
+            <li>Repository access olarak yalnızca <code>sidelya-cicek</code> deposunu seç.</li>
+            <li>Permissions → <strong>Contents: Read and write</strong> yetkisini ver ve token'ı buraya yapıştır.</li>
+          </ol>
+        </div>
+
+        <div class="admin-form-actions">
+          <button type="button" id="github-test-btn">Bağlantıyı test et</button>
+          <button type="button" id="github-pull-btn">Canlıdan çek</button>
+          <button type="submit" id="github-publish-btn" class="primary">Canlıya Yayınla</button>
+        </div>
+      </form>
+
+      <div class="admin-card glass">
+        <h2>Yedekleme ve Sıfırlama</h2>
+        <p class="admin-muted">İstersen kataloğu <code>catalog.json</code> olarak indirebilir, başka bir yedekten geri yükleyebilir veya tarayıcı taslağını sıfırlayabilirsin.</p>
+
+        <div class="admin-form-actions" style="margin-bottom:1.25rem">
+          <button type="button" id="export-json-btn" class="primary">catalog.json İndir</button>
+          <label class="contact-link" style="margin:0;cursor:pointer">
+            JSON Yükle
+            <input id="import-json-input" type="file" accept="application/json,.json" hidden>
+          </label>
+          <button type="button" id="reset-draft-btn" class="admin-mini-btn is-danger">Canlı sürüme geri döndür</button>
+        </div>
+
+        <h3>Özet</h3>
+        <div id="admin-summary-stats" class="admin-help-box"></div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
